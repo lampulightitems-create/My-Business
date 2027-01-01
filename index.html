@@ -21,6 +21,7 @@
       --warning: #f59e0b;
       --danger: #ef4444;
       --purple: #a855f7;
+      --pink: #ec4899;
       --radius: 14px;
     }
 
@@ -160,18 +161,19 @@
     .hero-label {
       font-size: 0.76rem;
       color: #e2e8f0;
-      opacity: 0.9;
+      opacity: 0.95;
       margin-bottom: 4px;
+      font-weight: 600;
     }
     .hero-val {
-      font-size: 1.45rem;
+      font-size: 1.5rem;
       font-weight: 800;
       letter-spacing: -0.3px;
     }
     .hero-sub {
       font-size: 0.72rem;
       color: #cbd5e1;
-      margin-top: 3px;
+      margin-top: 4px;
     }
 
     /* KPI mini */
@@ -187,17 +189,35 @@
       border-radius: 12px;
       padding: 11px 12px;
     }
-    .kpi .lbl { font-size: 0.72rem; color: var(--muted); }
-    .kpi .val { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+    .kpi .lbl { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .kpi .val { font-size: 1.08rem; font-weight: 800; margin-top: 2px; }
+    .kpi .sub-val { font-size: 0.74rem; color: #cbd5e1; margin-top: 2px; }
     .kpi .pct {
       display: inline-block;
-      margin-top: 4px;
+      margin-top: 5px;
       font-size: 0.7rem;
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 99px;
       background: rgba(34,197,94,0.16);
       color: #4ade80;
+    }
+
+    /* Breakdown Rows */
+    .flow-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(51,65,85,0.6);
+      font-size: 0.84rem;
+    }
+    .flow-row:last-child { border-bottom: none; }
+    .flow-row.bold {
+      font-weight: 800;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: 2px;
     }
 
     /* Progress Bars */
@@ -464,7 +484,7 @@
     <div class="brand-row">
       <div>
         <div class="brand-title">LAMPU LIGHT ITEMS</div>
-        <div class="brand-sub">Daily Sales, Workshop & Profit Tracker</div>
+        <div class="brand-sub">Real Profit & Business Tracker (v2)</div>
       </div>
       <button class="btn btn-secondary btn-sm" onclick="loadSampleData()">Demo Data</button>
     </div>
@@ -483,13 +503,13 @@
     <!-- ==================== TAB 1: HOME ==================== -->
     <section id="tab-home" class="tab-page active">
       <div class="hero-grid">
-        <div class="hero-card full" id="netProfitCard">
-          <div class="hero-label">ශුද්ද ව්‍යාපාරික ලාබය (Net Business Profit)</div>
-          <div class="hero-val" id="homeNetProfit">Rs. 0.00</div>
-          <div class="hero-sub" id="homeNetMargin">සියලුම ව්‍යාපාරික වියදම් අඩු කළ පසු • 0% Margin</div>
+        <div class="hero-card full" id="realProfitCard">
+          <div class="hero-label">ඇත්තටම ඉතිරි ශුද්ද ලාබය (Real Net Profit)</div>
+          <div class="hero-val" id="homeRealProfit">Rs. 0.00</div>
+          <div class="hero-sub" id="homeRealProfitSub">Gross Profit (Rs. 0) − Shop Expenses (Rs. 0)</div>
         </div>
         <div class="hero-card final" id="finalCashCard">
-          <div class="hero-label">පුද්ගලික වියදම් ගියාම අතේ ඉතිරිය (Final Remaining Cash)</div>
+          <div class="hero-label">පුද්ගලික වියදම් ගියාම අතේ ඉතිරිය (Final Remaining)</div>
           <div class="hero-val" id="homeFinalCash">Rs. 0.00</div>
           <div class="hero-sub" id="homePersonalNote">Personal Expenses: Rs. 0.00</div>
         </div>
@@ -497,66 +517,112 @@
 
       <div class="kpi-grid">
         <div class="kpi">
-          <div class="lbl">මුළු ආදායම (Total Sale / Income)</div>
-          <div class="val" id="homeTotalIncome" style="color:var(--primary)">Rs. 0</div>
-          <div class="pct" id="homeGrossProfitBadge">Gross Profit: 0%</div>
+          <div class="lbl">මුළු විකුණුම් (Total / Net Business Sale)</div>
+          <div class="val" id="homeTotalSale" style="color:var(--primary)">Rs. 0</div>
+          <div class="sub-val">Shop + Workshop + COD</div>
         </div>
         <div class="kpi">
-          <div class="lbl">මුළු ව්‍යාපාරික වියදම් (Expenses + Stock)</div>
-          <div class="val" id="homeTotalExpenses" style="color:var(--danger)">Rs. 0</div>
-          <div class="pct" style="background:rgba(239,68,68,0.16);color:#fca5a5" id="homeExpenseRatio">0% of Income</div>
+          <div class="lbl">මුළු දළ ලාබය (Total Gross Profit)</div>
+          <div class="val" id="homeGrossProfit" style="color:var(--success)">Rs. 0</div>
+          <div class="pct" id="homeGrossPct">Avg Margin: 0%</div>
         </div>
         <div class="kpi">
-          <div class="lbl">Shop Daily Sale</div>
-          <div class="val" id="homeShopSale">Rs. 0</div>
-          <div class="pct" id="homeShopPct">ලාබය: 0%</div>
+          <div class="lbl">Shop වියදම් (Operating Expenses)</div>
+          <div class="val" id="homeOpExpenses" style="color:var(--danger)">Rs. 0</div>
+          <div class="sub-val">Rent, Bill, Salary, etc.</div>
         </div>
         <div class="kpi">
-          <div class="lbl">Workshop Income</div>
-          <div class="val" id="homeWorkshopSale">Rs. 0</div>
-          <div class="pct" id="homeWorkshopPct">ලාබය: 0%</div>
+          <div class="lbl">Stock ගෙනාපු මුදල (Inventory Bought)</div>
+          <div class="val" id="homeStockTotal" style="color:var(--warning)">Rs. 0</div>
+          <div class="sub-val" id="homeStockCount">0 Bills (Cash-flow only)</div>
         </div>
-        <div class="kpi">
-          <div class="lbl">Online Delivery (COD)</div>
-          <div class="val" id="homeOnlineSale">Rs. 0</div>
-          <div class="pct" id="homeOnlinePct">ලාබය: 0%</div>
+      </div>
+
+      <!-- Separate Profit Summary for Shop / Workshop / Online COD -->
+      <div class="card">
+        <div class="card-title">අංශ 3නේ වෙන වෙනම Sale & ලාබය</div>
+        <div class="kpi-grid" style="margin-bottom:0">
+          <div class="kpi" style="grid-column: 1 / -1; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div class="lbl">Shop Daily Sale</div>
+              <div class="val" id="homeShopSale" style="color:var(--primary)">Rs. 0</div>
+            </div>
+            <div style="text-align:right">
+              <div class="lbl">Shop Profit (ලාබය)</div>
+              <div class="val" id="homeShopProfit" style="color:var(--success)">Rs. 0</div>
+              <div class="pct" id="homeShopPct">0%</div>
+            </div>
+          </div>
+          <div class="kpi" style="grid-column: 1 / -1; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div class="lbl">Workshop Income</div>
+              <div class="val" id="homeWsSale" style="color:var(--primary)">Rs. 0</div>
+            </div>
+            <div style="text-align:right">
+              <div class="lbl">Workshop Profit (ලාබය)</div>
+              <div class="val" id="homeWsProfit" style="color:var(--success)">Rs. 0</div>
+              <div class="pct" id="homeWsPct">0%</div>
+            </div>
+          </div>
+          <div class="kpi" style="grid-column: 1 / -1; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div class="lbl">Online Delivery (COD)</div>
+              <div class="val" id="homeOnSale" style="color:var(--primary)">Rs. 0</div>
+            </div>
+            <div style="text-align:right">
+              <div class="lbl">Online COD Profit (ලාබය)</div>
+              <div class="val" id="homeOnProfit" style="color:var(--success)">Rs. 0</div>
+              <div class="pct" id="homeOnPct">0%</div>
+            </div>
+          </div>
         </div>
-        <div class="kpi">
-          <div class="lbl">Stock ගෙනාපු මුදල (Purchases)</div>
-          <div class="val" id="homeStockTotal">Rs. 0</div>
-          <div class="pct" style="background:rgba(245,158,11,0.16);color:#fcd34d" id="homeStockCount">0 Bills</div>
+      </div>
+
+      <!-- Real Profit Calculation Flow -->
+      <div class="card">
+        <div class="card-title">Real Profit ගණනය වෙන විදිය</div>
+        <div class="flow-row">
+          <span>මුළු විකුණුම් (Total Sale)</span>
+          <span id="flowTotalSale">Rs. 0</span>
+        </div>
+        <div class="flow-row">
+          <span>ඇත්තටම ලැබුණු Gross Profit (Margin අනුව)</span>
+          <span id="flowGrossProfit" style="color:var(--success);font-weight:700">+ Rs. 0</span>
+        </div>
+        <div class="flow-row">
+          <span>Shop වියදම් (Rent / Bill / Salary / Other)</span>
+          <span id="flowOpExp" style="color:var(--danger);font-weight:700">− Rs. 0</span>
+        </div>
+        <div class="flow-row bold" style="color:var(--primary)">
+          <span>Real Net Profit (ශුද්ද ලාබය)</span>
+          <span id="flowRealProfit">Rs. 0</span>
+        </div>
+        <div class="flow-row">
+          <span>Personal Expenses</span>
+          <span id="flowPersonal" style="color:var(--pink);font-weight:700">− Rs. 0</span>
+        </div>
+        <div class="flow-row bold" style="color:var(--success)">
+          <span>අතේ ඉතිරි මුදල (Final Cash)</span>
+          <span id="flowFinal">Rs. 0</span>
+        </div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-top:8px;">
+          * සටහන: <b>Stock Purchases</b> ඔබේ Real Profit එකෙන් දෙවරක් අඩු නොකරයි (sale එකේදී cost එක දැනටමත් අඩු කර ඇති නිසා). Stock Purchases වෙනම Cash-flow වියදමක් ලෙස පෙන්වයි.
         </div>
       </div>
 
       <div class="card">
-        <div class="card-title">ආදායම් බෙදී යාම (Income Breakdown)</div>
+        <div class="card-title">Profit බෙදී යාම (Gross Profit Breakdown)</div>
         <div class="bar-item">
-          <div class="bar-top"><span>Shop Sale</span><span id="barShopTxt">0%</span></div>
+          <div class="bar-top"><span>Shop Profit</span><span id="barShopTxt">0%</span></div>
           <div class="bar-track"><div class="bar-fill" id="barShop" style="width:0%;background:var(--primary)"></div></div>
         </div>
         <div class="bar-item">
-          <div class="bar-top"><span>Workshop Income</span><span id="barWorkshopTxt">0%</span></div>
+          <div class="bar-top"><span>Workshop Profit</span><span id="barWorkshopTxt">0%</span></div>
           <div class="bar-track"><div class="bar-fill" id="barWorkshop" style="width:0%;background:var(--success)"></div></div>
         </div>
         <div class="bar-item">
-          <div class="bar-top"><span>Online COD</span><span id="barOnlineTxt">0%</span></div>
+          <div class="bar-top"><span>Online COD Profit</span><span id="barOnlineTxt">0%</span></div>
           <div class="bar-track"><div class="bar-fill" id="barOnline" style="width:0%;background:var(--purple)"></div></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">වියදම් බෙදී යාම (Expense Breakdown)</div>
-        <div class="bar-item">
-          <div class="bar-top"><span>Stock Purchases</span><span id="barStockTxt">Rs. 0</span></div>
-          <div class="bar-track"><div class="bar-fill" id="barStock" style="width:0%;background:var(--warning)"></div></div>
-        </div>
-        <div class="bar-item">
-          <div class="bar-top"><span>Shop Rent / Bill / Salary / Other</span><span id="barOpTxt">Rs. 0</span></div>
-          <div class="bar-track"><div class="bar-fill" id="barOp" style="width:0%;background:var(--danger)"></div></div>
-        </div>
-        <div class="bar-item">
-          <div class="bar-top"><span>Personal Expenses</span><span id="barPersTxt">Rs. 0</span></div>
-          <div class="bar-track"><div class="bar-fill" id="barPers" style="width:0%;background:#ec4899"></div></div>
         </div>
       </div>
     </section>
@@ -696,49 +762,13 @@
     <!-- ==================== TAB 3: EXPENSES ==================== -->
     <section id="tab-expenses" class="tab-page">
       <div class="subtabs">
-        <button class="subtab active" onclick="switchSubtab('exp', 'stock', this)">Stock ගෙනාපුවා</button>
-        <button class="subtab" onclick="switchSubtab('exp', 'shopexp', this)">Shop වියදම්</button>
+        <button class="subtab active" onclick="switchSubtab('exp', 'shopexp', this)">Shop වියදම්</button>
+        <button class="subtab" onclick="switchSubtab('exp', 'stock', this)">Stock ගෙනාපුවා</button>
         <button class="subtab" onclick="switchSubtab('exp', 'personal', this)">Personal</button>
       </div>
 
-      <!-- Stock Purchases -->
-      <div id="exp-stock" class="subtab-panel">
-        <div class="card">
-          <div class="card-title">Stock Purchase Add කරන්න (Dealer විස්තර එක්ක)</div>
-          <form onsubmit="addStock(event)">
-            <div class="form-grid">
-              <div class="form-group">
-                <label>දිනය (Date)</label>
-                <input type="date" id="stDate" required />
-              </div>
-              <div class="form-group">
-                <label>බිල් ගාන (Amount Rs.)</label>
-                <input type="number" id="stAmount" step="0.01" min="0" placeholder="0" required />
-              </div>
-              <div class="form-group">
-                <label>Dealer ගේ නම</label>
-                <input type="text" id="stDealer" placeholder="උදා: Kandy Auto Lights" required />
-              </div>
-              <div class="form-group">
-                <label>Dealer Phone (Optional)</label>
-                <input type="tel" id="stPhone" placeholder="07X XXX XXXX" />
-              </div>
-              <div class="form-group full">
-                <label>ගත්ත බඩු විස්තර (Items / Bill No)</label>
-                <input type="text" id="stNote" placeholder="උදා: RGB DRL x20, Jet Lights x10" />
-              </div>
-            </div>
-            <button type="submit" class="btn btn-primary" style="background:#d97706">+ Stock Purchase Save කරන්න</button>
-          </form>
-        </div>
-        <div class="card">
-          <div class="card-title">මේ Cycle එකේ Stock Purchases <span id="stListTotal" style="color:var(--warning)">Rs. 0</span></div>
-          <div class="entry-list" id="stList"></div>
-        </div>
-      </div>
-
       <!-- Shop Operating Expenses -->
-      <div id="exp-shopexp" class="subtab-panel" style="display:none">
+      <div id="exp-shopexp" class="subtab-panel">
         <div class="card">
           <div class="card-title">Shop වියදම් (Rent, Bill, Salary, etc.)</div>
           <form onsubmit="addShopExp(event)">
@@ -778,6 +808,42 @@
         </div>
       </div>
 
+      <!-- Stock Purchases -->
+      <div id="exp-stock" class="subtab-panel" style="display:none">
+        <div class="card">
+          <div class="card-title">Stock Purchase Add කරන්න (Dealer විස්තර එක්ක)</div>
+          <form onsubmit="addStock(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>දිනය (Date)</label>
+                <input type="date" id="stDate" required />
+              </div>
+              <div class="form-group">
+                <label>බිල් ගාන (Amount Rs.)</label>
+                <input type="number" id="stAmount" step="0.01" min="0" placeholder="0" required />
+              </div>
+              <div class="form-group">
+                <label>Dealer ගේ නම</label>
+                <input type="text" id="stDealer" placeholder="උදා: Kandy Auto Lights" required />
+              </div>
+              <div class="form-group">
+                <label>Dealer Phone (Optional)</label>
+                <input type="tel" id="stPhone" placeholder="07X XXX XXXX" />
+              </div>
+              <div class="form-group full">
+                <label>ගත්ත බඩු විස්තර (Items / Bill No)</label>
+                <input type="text" id="stNote" placeholder="උදා: RGB DRL x20, Jet Lights x10" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="background:#d97706">+ Stock Purchase Save කරන්න</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-title">මේ Cycle එකේ Stock Purchases <span id="stListTotal" style="color:var(--warning)">Rs. 0</span></div>
+          <div class="entry-list" id="stList"></div>
+        </div>
+      </div>
+
       <!-- Personal Expenses -->
       <div id="exp-personal" class="subtab-panel" style="display:none">
         <div class="card">
@@ -810,7 +876,7 @@
     <!-- ==================== TAB 4: REPORTS ==================== -->
     <section id="tab-report" class="tab-page">
       <div class="print-header">
-        <h2>LAMPU LIGHT ITEMS — Monthly Profit & Loss Report</h2>
+        <h2>LAMPU LIGHT ITEMS — Monthly Real Profit Report</h2>
         <div id="printCycleTitle"></div>
       </div>
 
@@ -820,8 +886,9 @@
           <thead>
             <tr>
               <th>විස්තරය (Item)</th>
-              <th class="num">මුදල (Rs.)</th>
-              <th class="num">ලාබය %</th>
+              <th class="num">Sale (Rs.)</th>
+              <th class="num">Profit (Rs.)</th>
+              <th class="num">%</th>
             </tr>
           </thead>
           <tbody id="reportTableBody"></tbody>
@@ -864,11 +931,9 @@
     const STORAGE_KEY = 'lampu_grossprofit_v1';
     let shopMode = 'pct';
 
-    // Determine 26th-to-25th cycle key (represented by the END month YYYY-MM)
-    // E.g. Dec 26, 2026 to Jan 25, 2027 => key "2027-01"
     function getCycleKeyFromDate(d) {
       const year = d.getFullYear();
-      const month = d.getMonth(); // 0-11
+      const month = d.getMonth();
       const day = d.getDate();
       if (day >= 26) {
         const next = new Date(year, month + 1, 1);
@@ -878,10 +943,10 @@
     }
 
     function getCycleRange(key) {
-      const [y, m] = key.split('-').map(Number); // m is 1-12
+      const [y, m] = key.split('-').map(Number);
       const start = new Date(y, m - 2, 26);
       const end = new Date(y, m - 1, 25);
-      const fmt = (dt) => dt.toLocaleDateString('en-CA'); // YYYY-MM-DD
+      const fmt = (dt) => dt.toLocaleDateString('en-CA');
       const pretty = (dt) => dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
       return { start, end, startStr: fmt(start), endStr: fmt(end), label: `${pretty(start)} – ${pretty(end)}` };
     }
@@ -965,7 +1030,6 @@
       });
     }
 
-    // ---- Add Entries ----
     function addShopSale(e) {
       e.preventDefault();
       const date = document.getElementById('shopDate').value;
@@ -1079,7 +1143,6 @@
       showToast('Deleted!');
     }
 
-    // ---- Render ----
     function sum(arr, key) {
       return arr.reduce((acc, x) => acc + (Number(x[key]) || 0), 0);
     }
@@ -1101,63 +1164,72 @@
       const opExpTotal = sum(d.shopexp, 'amount');
       const persTotal = sum(d.personal, 'amount');
 
-      const totalIncome = shopTotal + wsTotal + onTotal;
+      // Core Real Profit Logic:
+      // 1. Total Sale = Shop + Workshop + Online COD
+      // 2. Gross Profit = Actual profit from margin/cost on Shop + Workshop + Online COD
+      // 3. Real Net Profit = Gross Profit - Operating Shop Expenses (Rent, Bill, Salary, etc.)
+      // 4. Final Remaining Cash = Real Net Profit - Personal Expenses
+      const totalSale = shopTotal + wsTotal + onTotal;
       const totalGrossProfit = shopProfit + wsProfit + onProfit;
-      const totalBusExpenses = stockTotal + opExpTotal;
-      const netBusinessProfit = totalIncome - totalBusExpenses;
-      const finalCash = netBusinessProfit - persTotal;
+      const realNetProfit = totalGrossProfit - opExpTotal;
+      const finalCash = realNetProfit - persTotal;
 
-      const grossPct = totalIncome > 0 ? (totalGrossProfit / totalIncome) * 100 : 0;
-      const netPct = totalIncome > 0 ? (netBusinessProfit / totalIncome) * 100 : 0;
+      const grossPct = totalSale > 0 ? (totalGrossProfit / totalSale) * 100 : 0;
       const shopPct = shopTotal > 0 ? (shopProfit / shopTotal) * 100 : 0;
       const wsPct = wsTotal > 0 ? (wsProfit / wsTotal) * 100 : 0;
       const onPct = onTotal > 0 ? (onProfit / onTotal) * 100 : 0;
-      const expRatio = totalIncome > 0 ? (totalBusExpenses / totalIncome) * 100 : 0;
 
-      // Home Cards
-      document.getElementById('homeNetProfit').textContent = fmtRs(netBusinessProfit);
-      document.getElementById('homeNetMargin').textContent = `සියලුම ව්‍යාපාරික වියදම් අඩු කළ පසු • ${netPct.toFixed(1)}% Margin`;
-      document.getElementById('netProfitCard').classList.toggle('loss', netBusinessProfit < 0);
+      // Home Hero Cards
+      document.getElementById('homeRealProfit').textContent = fmtRs(realNetProfit);
+      document.getElementById('homeRealProfitSub').textContent = `Gross Profit (${fmtRs(totalGrossProfit)}) − Shop Expenses (${fmtRs(opExpTotal)})`;
+      document.getElementById('realProfitCard').classList.toggle('loss', realNetProfit < 0);
 
       document.getElementById('homeFinalCash').textContent = fmtRs(finalCash);
       document.getElementById('homePersonalNote').textContent = `Personal Expenses: ${fmtRs(persTotal)}`;
       document.getElementById('finalCashCard').classList.toggle('loss', finalCash < 0);
 
-      document.getElementById('homeTotalIncome').textContent = fmtRs(totalIncome);
-      document.getElementById('homeGrossProfitBadge').textContent = `Gross Profit: ${grossPct.toFixed(1)}%`;
-      document.getElementById('homeTotalExpenses').textContent = fmtRs(totalBusExpenses);
-      document.getElementById('homeExpenseRatio').textContent = `${expRatio.toFixed(1)}% of Income`;
-
-      document.getElementById('homeShopSale').textContent = fmtRs(shopTotal);
-      document.getElementById('homeShopPct').textContent = `ලාබය: ${shopPct.toFixed(1)}%`;
-      document.getElementById('homeWorkshopSale').textContent = fmtRs(wsTotal);
-      document.getElementById('homeWorkshopPct').textContent = `ලාබය: ${wsPct.toFixed(1)}%`;
-      document.getElementById('homeOnlineSale').textContent = fmtRs(onTotal);
-      document.getElementById('homeOnlinePct').textContent = `ලාබය: ${onPct.toFixed(1)}%`;
+      // Top KPIs
+      document.getElementById('homeTotalSale').textContent = fmtRs(totalSale);
+      document.getElementById('homeGrossProfit').textContent = fmtRs(totalGrossProfit);
+      document.getElementById('homeGrossPct').textContent = `Avg Margin: ${grossPct.toFixed(1)}%`;
+      document.getElementById('homeOpExpenses').textContent = fmtRs(opExpTotal);
       document.getElementById('homeStockTotal').textContent = fmtRs(stockTotal);
-      document.getElementById('homeStockCount').textContent = `${d.stock.length} Bills`;
+      document.getElementById('homeStockCount').textContent = `${d.stock.length} Bills (Cash-flow only)`;
 
-      // Progress bars
-      const incMax = Math.max(totalIncome, 1);
-      const spShare = (shopTotal / incMax) * 100;
-      const wsShare = (wsTotal / incMax) * 100;
-      const onShare = (onTotal / incMax) * 100;
+      // Separate Sector Cards
+      document.getElementById('homeShopSale').textContent = fmtRs(shopTotal);
+      document.getElementById('homeShopProfit').textContent = fmtRs(shopProfit);
+      document.getElementById('homeShopPct').textContent = `${shopPct.toFixed(1)}% Margin`;
+
+      document.getElementById('homeWsSale').textContent = fmtRs(wsTotal);
+      document.getElementById('homeWsProfit').textContent = fmtRs(wsProfit);
+      document.getElementById('homeWsPct').textContent = `${wsPct.toFixed(1)}% Margin`;
+
+      document.getElementById('homeOnSale').textContent = fmtRs(onTotal);
+      document.getElementById('homeOnProfit').textContent = fmtRs(onProfit);
+      document.getElementById('homeOnPct').textContent = `${onPct.toFixed(1)}% Margin`;
+
+      // Calculation Flow Card
+      document.getElementById('flowTotalSale').textContent = fmtRs(totalSale);
+      document.getElementById('flowGrossProfit').textContent = `+ ${fmtRs(totalGrossProfit)}`;
+      document.getElementById('flowOpExp').textContent = `− ${fmtRs(opExpTotal)}`;
+      document.getElementById('flowRealProfit').textContent = fmtRs(realNetProfit);
+      document.getElementById('flowPersonal').textContent = `− ${fmtRs(persTotal)}`;
+      document.getElementById('flowFinal').textContent = fmtRs(finalCash);
+
+      // Gross Profit Breakdown Bars
+      const gpMax = Math.max(totalGrossProfit, 1);
+      const spShare = (shopProfit / gpMax) * 100;
+      const wsShare = (wsProfit / gpMax) * 100;
+      const onShare = (onProfit / gpMax) * 100;
       document.getElementById('barShop').style.width = spShare + '%';
-      document.getElementById('barShopTxt').textContent = `${spShare.toFixed(1)}% (${fmtRs(shopTotal)})`;
+      document.getElementById('barShopTxt').textContent = `${spShare.toFixed(1)}% (${fmtRs(shopProfit)})`;
       document.getElementById('barWorkshop').style.width = wsShare + '%';
-      document.getElementById('barWorkshopTxt').textContent = `${wsShare.toFixed(1)}% (${fmtRs(wsTotal)})`;
+      document.getElementById('barWorkshopTxt').textContent = `${wsShare.toFixed(1)}% (${fmtRs(wsProfit)})`;
       document.getElementById('barOnline').style.width = onShare + '%';
-      document.getElementById('barOnlineTxt').textContent = `${onShare.toFixed(1)}% (${fmtRs(onTotal)})`;
+      document.getElementById('barOnlineTxt').textContent = `${onShare.toFixed(1)}% (${fmtRs(onProfit)})`;
 
-      const expMax = Math.max(stockTotal + opExpTotal + persTotal, 1);
-      document.getElementById('barStock').style.width = ((stockTotal / expMax) * 100) + '%';
-      document.getElementById('barStockTxt').textContent = fmtRs(stockTotal);
-      document.getElementById('barOp').style.width = ((opExpTotal / expMax) * 100) + '%';
-      document.getElementById('barOpTxt').textContent = fmtRs(opExpTotal);
-      document.getElementById('barPers').style.width = ((persTotal / expMax) * 100) + '%';
-      document.getElementById('barPersTxt').textContent = fmtRs(persTotal);
-
-      // Lists
+      // Entry Lists
       document.getElementById('shopListTotal').textContent = fmtRs(shopTotal);
       document.getElementById('shopList').innerHTML = d.shop.length ? d.shop.map(x => `
         <div class="entry-item">
@@ -1241,19 +1313,18 @@
 
       // Report Table
       document.getElementById('reportTableBody').innerHTML = `
-        <tr><td>Shop Daily Sale</td><td class="num">${fmtRs(shopTotal)}</td><td class="num">${shopPct.toFixed(1)}%</td></tr>
-        <tr><td>Workshop Income</td><td class="num">${fmtRs(wsTotal)}</td><td class="num">${wsPct.toFixed(1)}%</td></tr>
-        <tr><td>Online Delivery (COD)</td><td class="num">${fmtRs(onTotal)}</td><td class="num">${onPct.toFixed(1)}%</td></tr>
-        <tr class="total-row"><td>මුළු ආදායම (Total Income)</td><td class="num">${fmtRs(totalIncome)}</td><td class="num">${grossPct.toFixed(1)}%</td></tr>
-        <tr><td>Stock Purchases</td><td class="num">-${fmtRs(stockTotal)}</td><td class="num">-</td></tr>
-        <tr><td>Shop Expenses (Rent/Bill/Salary/Other)</td><td class="num">-${fmtRs(opExpTotal)}</td><td class="num">-</td></tr>
-        <tr class="total-row"><td>ශුද්ද ව්‍යාපාරික ලාබය (Net Business Profit)</td><td class="num">${fmtRs(netBusinessProfit)}</td><td class="num">${netPct.toFixed(1)}%</td></tr>
-        <tr><td>Personal Expenses</td><td class="num">-${fmtRs(persTotal)}</td><td class="num">-</td></tr>
-        <tr class="total-row" style="color:#4ade80"><td>අතේ ඉතිරි මුදල (Final Remaining Cash)</td><td class="num">${fmtRs(finalCash)}</td><td class="num">-</td></tr>
+        <tr><td>Shop Daily Sale</td><td class="num">${fmtRs(shopTotal)}</td><td class="num" style="color:#4ade80">${fmtRs(shopProfit)}</td><td class="num">${shopPct.toFixed(1)}%</td></tr>
+        <tr><td>Workshop Income</td><td class="num">${fmtRs(wsTotal)}</td><td class="num" style="color:#4ade80">${fmtRs(wsProfit)}</td><td class="num">${wsPct.toFixed(1)}%</td></tr>
+        <tr><td>Online Delivery (COD)</td><td class="num">${fmtRs(onTotal)}</td><td class="num" style="color:#4ade80">${fmtRs(onProfit)}</td><td class="num">${onPct.toFixed(1)}%</td></tr>
+        <tr class="total-row"><td>මුළු Sale / Gross Profit</td><td class="num">${fmtRs(totalSale)}</td><td class="num">${fmtRs(totalGrossProfit)}</td><td class="num">${grossPct.toFixed(1)}%</td></tr>
+        <tr><td colspan="2">Shop Operating Expenses (Rent/Bill/Salary/Other)</td><td class="num" style="color:#f87171">−${fmtRs(opExpTotal)}</td><td class="num">-</td></tr>
+        <tr class="total-row"><td>Real Net Profit (ශුද්ද ලාබය)</td><td class="num">-</td><td class="num">${fmtRs(realNetProfit)}</td><td class="num">-</td></tr>
+        <tr><td colspan="2">Personal Expenses</td><td class="num" style="color:#f472b6">−${fmtRs(persTotal)}</td><td class="num">-</td></tr>
+        <tr class="total-row" style="color:#4ade80"><td>අතේ ඉතිරි මුදල (Final Cash)</td><td class="num">-</td><td class="num">${fmtRs(finalCash)}</td><td class="num">-</td></tr>
+        <tr><td colspan="2" style="color:var(--muted)">Stock Purchases (Cash-flow reference)</td><td class="num" style="color:var(--warning)">${fmtRs(stockTotal)}</td><td class="num">-</td></tr>
       `;
     }
 
-    // ---- Backup & Demo ----
     function exportBackup() {
       const dataStr = JSON.stringify(loadDB(), null, 2);
       const blob = new Blob([dataStr], { type: 'application/json' });
@@ -1312,17 +1383,16 @@
         shopexp: [
           { id: 8, date: today, category: 'Shop Rent', amount: 25000, note: 'Monthly rent' },
           { id: 9, date: today, category: 'Electricity Bill', amount: 6500, note: 'CEB Bill' },
-          { id: 10, date: today, category: 'Total Salary', amount: 45000, note: 'Staff salaries' }
+          { id: 10, date: today, category: 'Total Salary', amount: 25000, note: 'Staff salaries' }
         ],
         personal: [
-          { id: 11, date: today, amount: 12000, note: 'Personal & Family expenses' }
+          { id: 11, date: today, amount: 10000, note: 'Personal & Family expenses' }
         ]
       });
       renderAll();
       showToast('Demo Data Loaded!');
     }
 
-    // Init
     initDefaultDates();
     renderAll();
   </script>
