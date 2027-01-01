@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LAMPU LIGHT ITEMS — Business & Profit Tracker (v3)</title>
+  <title>LAMPU LIGHT ITEMS — Business & Profit Tracker (v4)</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0f172a" />
@@ -149,7 +149,7 @@
       background: linear-gradient(135deg, #0284c7 0%, #0f172a 100%);
       border-color: #0ea5e9;
     }
-    .hero-card.stock-bal {
+    .hero-card.stock-pool {
       grid-column: 1 / -1;
       background: linear-gradient(135deg, #d97706 0%, #0f172a 100%);
       border-color: #f59e0b;
@@ -158,6 +158,11 @@
       grid-column: 1 / -1;
       background: linear-gradient(135deg, #15803d 0%, #0f172a 100%);
       border-color: #22c55e;
+    }
+    .hero-card.credit-alert {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, #9a3412 0%, #1e293b 100%);
+      border-color: #f97316;
     }
     .hero-card.loss {
       background: linear-gradient(135deg, #b91c1c 0%, #0f172a 100%) !important;
@@ -180,6 +185,21 @@
       color: #cbd5e1;
       margin-top: 4px;
     }
+
+    /* Bucket Tag */
+    .bucket-badge {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+    }
+    .bucket-profit { background: rgba(56,189,248,0.2); color: #7dd3fc; }
+    .bucket-stock { background: rgba(245,158,11,0.22); color: #fcd34d; }
+    .bucket-credit { background: rgba(249,115,22,0.25); color: #fdba74; }
 
     /* KPI mini */
     .kpi-grid {
@@ -386,6 +406,11 @@
       color: #4ade80;
       font-weight: 600;
     }
+    .entry-cost {
+      font-size: 0.7rem;
+      color: #fcd34d;
+      font-weight: 600;
+    }
     .badge-paid {
       display: inline-block;
       font-size: 0.66rem;
@@ -402,8 +427,8 @@
       font-weight: 700;
       padding: 1px 6px;
       border-radius: 99px;
-      background: rgba(245,158,11,0.2);
-      color: #fcd34d;
+      background: rgba(249,115,22,0.25);
+      color: #fdba74;
       margin-left: 5px;
     }
     .del-btn {
@@ -509,7 +534,7 @@
     <div class="brand-row">
       <div>
         <div class="brand-title">LAMPU LIGHT ITEMS</div>
-        <div class="brand-sub">Real Profit & Stock Budget Tracker (v3)</div>
+        <div class="brand-sub">Two-Bucket Profit & Stock Pool Tracker (v4)</div>
       </div>
       <button class="btn btn-secondary btn-sm" onclick="loadSampleData()">Demo Data</button>
     </div>
@@ -528,20 +553,35 @@
     <!-- ==================== TAB 1: HOME ==================== -->
     <section id="tab-home" class="tab-page active">
       <div class="hero-grid">
+        <!-- OWNER PROFIT BUCKET -->
         <div class="hero-card full" id="realProfitCard">
+          <div class="bucket-badge bucket-profit">Owner Profit Bucket (ලාබය)</div>
           <div class="hero-label">ඇත්තටම ඉතිරි ශුද්ද ලාබය (Real Net Profit)</div>
           <div class="hero-val" id="homeRealProfit">Rs. 0.00</div>
           <div class="hero-sub" id="homeRealProfitSub">Gross Profit (Rs. 0) − Shop Expenses (Rs. 0)</div>
         </div>
-        <div class="hero-card stock-bal" id="stockBalanceCard">
-          <div class="hero-label">Stock Budget Balance (අතේ ඉතිරි Stock/Cash Balance)</div>
-          <div class="hero-val" id="homeStockBalance">Rs. 0.00</div>
-          <div class="hero-sub" id="homeStockBalSub">Real Net Profit (Rs. 0) − Stock Purchases (Rs. 0)</div>
-        </div>
+
         <div class="hero-card final" id="finalCashCard">
-          <div class="hero-label">Personal Expenses ගියාම අවසන් ඉතිරිය (Final Remaining)</div>
+          <div class="bucket-badge bucket-profit" style="background:rgba(34,197,94,0.22);color:#86efac">Owner Take-Home Cash</div>
+          <div class="hero-label">Personal Expenses ගියාම අතේ ඉතිරිය (Final Remaining)</div>
           <div class="hero-val" id="homeFinalCash">Rs. 0.00</div>
-          <div class="hero-sub" id="homePersonalNote">Stock Budget Balance − Personal Expenses (Rs. 0)</div>
+          <div class="hero-sub" id="homePersonalNote">Real Net Profit − Personal Expenses (Rs. 0) • Stock වියදම් මෙතනින් අඩු නොවේ</div>
+        </div>
+
+        <!-- STOCK REINVESTMENT POOL BUCKET -->
+        <div class="hero-card stock-pool" id="stockPoolCard">
+          <div class="bucket-badge bucket-stock">Stock Reinvestment Pool (ස්ටොක් අරමුදල)</div>
+          <div class="hero-label">Stock Pool Balance (Cost Pool − Stock Paid)</div>
+          <div class="hero-val" id="homeStockPoolBal">Rs. 0.00</div>
+          <div class="hero-sub" id="homeStockPoolSub">Cost Pool (Rs. 0) − Stock Paid (Rs. 0)</div>
+        </div>
+
+        <!-- PENDING CREDIT ALERT -->
+        <div class="hero-card credit-alert" id="creditAlertCard" style="display:none">
+          <div class="bucket-badge bucket-credit">Pending Dealer Credits</div>
+          <div class="hero-label">ගෙවන්න තියෙන Credit Bills (Pending Credit)</div>
+          <div class="hero-val" id="homePendingCredit" style="color:#fdba74">Rs. 0.00</div>
+          <div class="hero-sub" id="homeCreditCount">0 bills pending • Stock Pool Balance එකෙන් settle කරගන්න</div>
         </div>
       </div>
 
@@ -552,30 +592,31 @@
           <div class="sub-val">Shop + Workshop + COD</div>
         </div>
         <div class="kpi">
-          <div class="lbl">මුළු දළ ලාබය (Total Gross Profit)</div>
+          <div class="lbl">මුළු දළ ලාබය (Gross Profit)</div>
           <div class="val" id="homeGrossProfit" style="color:var(--success)">Rs. 0</div>
           <div class="pct" id="homeGrossPct">Avg Margin: 0%</div>
         </div>
         <div class="kpi">
-          <div class="lbl">Shop වියදම් (Operating Expenses)</div>
-          <div class="val" id="homeOpExpenses" style="color:var(--danger)">Rs. 0</div>
-          <div class="sub-val">Rent, Bill, Salary, etc.</div>
+          <div class="lbl">Stock Cost Pool (වෙන්වූ ගාන)</div>
+          <div class="val" id="homeCostPool" style="color:var(--warning)">Rs. 0</div>
+          <div class="sub-val">Total Sale − Gross Profit</div>
         </div>
         <div class="kpi">
-          <div class="lbl">Stock ගෙනාපු මුදල (Total Stock Bills)</div>
-          <div class="val" id="homeStockTotal" style="color:var(--warning)">Rs. 0</div>
-          <div class="sub-val" id="homeStockCount">Paid: Rs. 0 • Credit: Rs. 0</div>
+          <div class="lbl">Shop වියදම් (Operating Exp)</div>
+          <div class="val" id="homeOpExpenses" style="color:var(--danger)">Rs. 0</div>
+          <div class="sub-val">Rent, Bill, Salary, etc.</div>
         </div>
       </div>
 
       <!-- Separate Profit Summary for Shop / Workshop / Online COD -->
       <div class="card">
-        <div class="card-title">අංශ 3නේ වෙන වෙනම Sale & ලාබය</div>
+        <div class="card-title">අංශ 3නේ වෙන වෙනම Sale / Cost Pool / ලාබය</div>
         <div class="kpi-grid" style="margin-bottom:0">
           <div class="kpi" style="grid-column: 1 / -1; display:flex; justify-content:space-between; align-items:center;">
             <div>
               <div class="lbl">Shop Daily Sale</div>
               <div class="val" id="homeShopSale" style="color:var(--primary)">Rs. 0</div>
+              <div class="sub-val" id="homeShopCost" style="color:#fcd34d">Stock Cost: Rs. 0</div>
             </div>
             <div style="text-align:right">
               <div class="lbl">Shop Profit (ලාබය)</div>
@@ -587,6 +628,7 @@
             <div>
               <div class="lbl">Workshop Income</div>
               <div class="val" id="homeWsSale" style="color:var(--primary)">Rs. 0</div>
+              <div class="sub-val" id="homeWsCost" style="color:#fcd34d">Stock Cost: Rs. 0</div>
             </div>
             <div style="text-align:right">
               <div class="lbl">Workshop Profit (ලාබය)</div>
@@ -598,6 +640,7 @@
             <div>
               <div class="lbl">Online Delivery (COD)</div>
               <div class="val" id="homeOnSale" style="color:var(--primary)">Rs. 0</div>
+              <div class="sub-val" id="homeOnCost" style="color:#fcd34d">Stock Cost: Rs. 0</div>
             </div>
             <div style="text-align:right">
               <div class="lbl">Online COD Profit (ලාබය)</div>
@@ -608,15 +651,11 @@
         </div>
       </div>
 
-      <!-- Real Profit & Stock Budget Balance Flow -->
+      <!-- Two Separate Buckets Breakdown -->
       <div class="card">
-        <div class="card-title">Profit & Stock Budget Balance ගණනය වෙන විදිය</div>
+        <div class="card-title">Bucket 1: Owner Profit Pool (ලාබය & අතේ ඉතිරිය)</div>
         <div class="flow-row">
-          <span>මුළු විකුණුම් (Total Sale)</span>
-          <span id="flowTotalSale">Rs. 0</span>
-        </div>
-        <div class="flow-row">
-          <span>ඇත්තටම ලැබුණු Gross Profit (Margin අනුව)</span>
+          <span>Gross Profit (Margin / Cost අනුව ලාබය)</span>
           <span id="flowGrossProfit" style="color:var(--success);font-weight:700">+ Rs. 0</span>
         </div>
         <div class="flow-row">
@@ -628,21 +667,43 @@
           <span id="flowRealProfit">Rs. 0</span>
         </div>
         <div class="flow-row">
-          <span>Stock Purchases (ගෙනාපු stock බිල්)</span>
-          <span id="flowStock" style="color:var(--warning);font-weight:700">− Rs. 0</span>
-        </div>
-        <div class="flow-row bold" style="color:var(--warning)">
-          <span>Stock Budget Balance</span>
-          <span id="flowStockBal">Rs. 0</span>
-        </div>
-        <div class="flow-row">
           <span>Personal Expenses</span>
           <span id="flowPersonal" style="color:var(--pink);font-weight:700">− Rs. 0</span>
         </div>
         <div class="flow-row bold" style="color:var(--success)">
-          <span>අවසන් ඉතිරි මුදල (Final Remaining)</span>
+          <span>අතේ ඉතිරි වෙන ගාන (Final Remaining)</span>
           <span id="flowFinal">Rs. 0</span>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Bucket 2: Stock Reinvestment Pool (ස්ටොක් අරමුදල)</div>
+        <div class="flow-row">
+          <span>Sale Cost Pool (විකුණුම් වලින් වෙන්වූ Cost එක)</span>
+          <span id="flowCostPool" style="color:var(--warning);font-weight:700">+ Rs. 0</span>
+        </div>
+        <div class="flow-row">
+          <span>Stock Purchases — Paid (ගෙවූ බිල්)</span>
+          <span id="flowStockPaid" style="color:var(--danger);font-weight:700">− Rs. 0</span>
+        </div>
+        <div class="flow-row bold" style="color:var(--warning)">
+          <span>Stock Pool Balance (ඉතිරි Stock අරමුදල)</span>
+          <span id="flowStockBal">Rs. 0</span>
+        </div>
+        <div class="flow-row">
+          <span>Pending Credit Bills (ගෙවන්න තියෙන)</span>
+          <span id="flowCreditPending" style="color:#fdba74;font-weight:700">Rs. 0</span>
+        </div>
+        <div class="flow-row" style="font-size:0.78rem;color:var(--muted)">
+          <span>Credit ගෙවූ පසු ඉතිරි Stock Pool (Projected)</span>
+          <span id="flowStockAfterCredit">Rs. 0</span>
+        </div>
+      </div>
+
+      <!-- Pending Credits List right on Home if any -->
+      <div class="card" id="homePendingListCard" style="display:none">
+        <div class="card-title">Pending Dealer Credits (ගෙවන්න තියෙන බිල්)</div>
+        <div class="entry-list" id="homePendingList"></div>
       </div>
 
       <div class="card">
@@ -805,7 +866,7 @@
       <!-- Shop Operating Expenses -->
       <div id="exp-shopexp" class="subtab-panel">
         <div class="card">
-          <div class="card-title">Shop වියදම් (Rent, Bill, Salary, etc.)</div>
+          <div class="card-title">Shop වියදම් (Profit Pool එකෙන් අඩු වේ)</div>
           <form onsubmit="addShopExp(event)">
             <div class="form-grid">
               <div class="form-group">
@@ -846,7 +907,7 @@
       <!-- Stock Purchases -->
       <div id="exp-stock" class="subtab-panel" style="display:none">
         <div class="card">
-          <div class="card-title">Stock Purchase Add කරන්න (Dealer විස්තර එක්ක)</div>
+          <div class="card-title">Stock Purchase (Stock Cost Pool එකෙන් අඩු වේ)</div>
           <form onsubmit="addStock(event)">
             <div class="form-grid">
               <div class="form-group">
@@ -865,7 +926,7 @@
                 <label>ගෙවීමේ ක්‍රමය (Status)</label>
                 <select id="stStatus">
                   <option value="Paid">Cash / Paid (ගෙව්වා)</option>
-                  <option value="Credit">Credit (ගෙවන්න තියෙනවා)</option>
+                  <option value="Credit">Credit (Pending — ගෙවන්න තියෙනවා)</option>
                 </select>
               </div>
               <div class="form-group">
@@ -889,7 +950,7 @@
       <!-- Personal Expenses -->
       <div id="exp-personal" class="subtab-panel" style="display:none">
         <div class="card">
-          <div class="card-title">Personal Expenses Add කරන්න</div>
+          <div class="card-title">Personal Expenses (Real Net Profit එකෙන් අඩු වේ)</div>
           <form onsubmit="addPersonal(event)">
             <div class="form-grid">
               <div class="form-group">
@@ -918,7 +979,7 @@
     <!-- ==================== TAB 4: REPORTS ==================== -->
     <section id="tab-report" class="tab-page">
       <div class="print-header">
-        <h2>LAMPU LIGHT ITEMS — Monthly Profit & Stock Budget Report</h2>
+        <h2>LAMPU LIGHT ITEMS — Two-Bucket Monthly Report (v4)</h2>
         <div id="printCycleTitle"></div>
       </div>
 
@@ -929,8 +990,8 @@
             <tr>
               <th>විස්තරය (Item)</th>
               <th class="num">Sale (Rs.)</th>
+              <th class="num">Cost Pool</th>
               <th class="num">Profit (Rs.)</th>
-              <th class="num">%</th>
             </tr>
           </thead>
           <tbody id="reportTableBody"></tbody>
@@ -1209,78 +1270,116 @@
       const d = getCycleData();
       const shopTotal = sum(d.shop, 'amount');
       const shopProfit = sum(d.shop, 'profit');
+      const shopCost = shopTotal - shopProfit;
+
       const wsTotal = sum(d.workshop, 'amount');
       const wsProfit = sum(d.workshop, 'profit');
+      const wsCost = wsTotal - wsProfit;
+
       const onTotal = sum(d.online, 'amount');
       const onProfit = sum(d.online, 'profit');
+      const onCost = onTotal - onProfit;
 
       const stockTotal = sum(d.stock, 'amount');
+      const creditItems = d.stock.filter(x => x.status === 'Credit');
       const stockPaid = d.stock.filter(x => (x.status || 'Paid') === 'Paid').reduce((a, b) => a + (Number(b.amount) || 0), 0);
-      const stockCredit = d.stock.filter(x => x.status === 'Credit').reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      const stockCredit = creditItems.reduce((a, b) => a + (Number(b.amount) || 0), 0);
 
       const opExpTotal = sum(d.shopexp, 'amount');
       const persTotal = sum(d.personal, 'amount');
 
-      // Core Logic (v3):
-      // 1. Total Sale = Shop + Workshop + Online COD
-      // 2. Gross Profit = Actual profit from margin/cost on Shop + Workshop + Online COD
-      // 3. Real Net Profit = Gross Profit - Operating Shop Expenses (Rent, Bill, Salary, etc.)
-      // 4. Stock Budget Balance = Real Net Profit - Stock Purchases
-      // 5. Final Remaining Cash = Stock Budget Balance - Personal Expenses
+      // ========================================================
+      // TWO SEPARATE BUCKETS (v4) — NO DOUBLE DEDUCTION!
+      // ========================================================
       const totalSale = shopTotal + wsTotal + onTotal;
       const totalGrossProfit = shopProfit + wsProfit + onProfit;
+      const totalCostPool = totalSale - totalGrossProfit;
+
+      // Bucket 1: Owner Profit Pool
       const realNetProfit = totalGrossProfit - opExpTotal;
-      const stockBudgetBalance = realNetProfit - stockTotal;
-      const finalCash = stockBudgetBalance - persTotal;
+      const finalCash = realNetProfit - persTotal;
+
+      // Bucket 2: Stock Reinvestment Pool
+      const stockPoolBalance = totalCostPool - stockPaid;
+      const stockAfterCredit = stockPoolBalance - stockCredit;
 
       const grossPct = totalSale > 0 ? (totalGrossProfit / totalSale) * 100 : 0;
       const shopPct = shopTotal > 0 ? (shopProfit / shopTotal) * 100 : 0;
       const wsPct = wsTotal > 0 ? (wsProfit / wsTotal) * 100 : 0;
       const onPct = onTotal > 0 ? (onProfit / onTotal) * 100 : 0;
 
-      // Home Hero Cards
+      // Hero Cards
       document.getElementById('homeRealProfit').textContent = fmtRs(realNetProfit);
       document.getElementById('homeRealProfitSub').textContent = `Gross Profit (${fmtRs(totalGrossProfit)}) − Shop Expenses (${fmtRs(opExpTotal)})`;
       document.getElementById('realProfitCard').classList.toggle('loss', realNetProfit < 0);
 
-      document.getElementById('homeStockBalance').textContent = fmtRs(stockBudgetBalance);
-      document.getElementById('homeStockBalSub').textContent = `Real Net Profit (${fmtRs(realNetProfit)}) − Stock Purchases (${fmtRs(stockTotal)})`;
-      document.getElementById('stockBalanceCard').classList.toggle('loss', stockBudgetBalance < 0);
-
       document.getElementById('homeFinalCash').textContent = fmtRs(finalCash);
-      document.getElementById('homePersonalNote').textContent = `Stock Budget Balance − Personal Expenses (${fmtRs(persTotal)})`;
+      document.getElementById('homePersonalNote').textContent = `Real Net Profit − Personal Expenses (${fmtRs(persTotal)}) • Stock වියදම් මෙතනින් අඩු නොවේ`;
       document.getElementById('finalCashCard').classList.toggle('loss', finalCash < 0);
+
+      document.getElementById('homeStockPoolBal').textContent = fmtRs(stockPoolBalance);
+      document.getElementById('homeStockPoolSub').textContent = `Cost Pool (${fmtRs(totalCostPool)}) − Stock Paid (${fmtRs(stockPaid)})`;
+      document.getElementById('stockPoolCard').classList.toggle('loss', stockPoolBalance < 0);
+
+      // Pending Credit Alert Card
+      const creditCard = document.getElementById('creditAlertCard');
+      const pendingListCard = document.getElementById('homePendingListCard');
+      if (stockCredit > 0) {
+        creditCard.style.display = 'block';
+        pendingListCard.style.display = 'block';
+        document.getElementById('homePendingCredit').textContent = fmtRs(stockCredit);
+        document.getElementById('homeCreditCount').textContent = `${creditItems.length} bill(s) pending • Credit ගෙවූ පසු Stock Pool: ${fmtRs(stockAfterCredit)}`;
+        document.getElementById('homePendingList').innerHTML = creditItems.map(x => `
+          <div class="entry-item">
+            <div class="entry-main">
+              <div class="entry-title">${x.dealer}<span class="badge-credit">Pending</span></div>
+              <div class="entry-meta">${x.date}${x.phone ? ' • ' + x.phone : ''}${x.note ? ' • ' + x.note : ''}</div>
+            </div>
+            <div class="entry-right">
+              <div class="entry-amt" style="color:#fdba74">${fmtRs(x.amount)}</div>
+              <button class="del-btn" style="color:#4ade80;font-weight:700" onclick="toggleStockStatus(${x.id})">Mark Paid</button>
+            </div>
+          </div>`).join('');
+      } else {
+        creditCard.style.display = 'none';
+        pendingListCard.style.display = 'none';
+      }
 
       // Top KPIs
       document.getElementById('homeTotalSale').textContent = fmtRs(totalSale);
       document.getElementById('homeGrossProfit').textContent = fmtRs(totalGrossProfit);
       document.getElementById('homeGrossPct').textContent = `Avg Margin: ${grossPct.toFixed(1)}%`;
+      document.getElementById('homeCostPool').textContent = fmtRs(totalCostPool);
       document.getElementById('homeOpExpenses').textContent = fmtRs(opExpTotal);
-      document.getElementById('homeStockTotal').textContent = fmtRs(stockTotal);
-      document.getElementById('homeStockCount').textContent = `Paid: ${fmtRs(stockPaid)} • Credit: ${fmtRs(stockCredit)}`;
 
-      // Separate Sector Cards
+      // Sector Cards
       document.getElementById('homeShopSale').textContent = fmtRs(shopTotal);
+      document.getElementById('homeShopCost').textContent = `Stock Cost Pool: ${fmtRs(shopCost)}`;
       document.getElementById('homeShopProfit').textContent = fmtRs(shopProfit);
       document.getElementById('homeShopPct').textContent = `${shopPct.toFixed(1)}% Margin`;
 
       document.getElementById('homeWsSale').textContent = fmtRs(wsTotal);
+      document.getElementById('homeWsCost').textContent = `Stock Cost Pool: ${fmtRs(wsCost)}`;
       document.getElementById('homeWsProfit').textContent = fmtRs(wsProfit);
       document.getElementById('homeWsPct').textContent = `${wsPct.toFixed(1)}% Margin`;
 
       document.getElementById('homeOnSale').textContent = fmtRs(onTotal);
+      document.getElementById('homeOnCost').textContent = `Stock Cost Pool: ${fmtRs(onCost)}`;
       document.getElementById('homeOnProfit').textContent = fmtRs(onProfit);
       document.getElementById('homeOnPct').textContent = `${onPct.toFixed(1)}% Margin`;
 
-      // Calculation Flow Card
-      document.getElementById('flowTotalSale').textContent = fmtRs(totalSale);
+      // Bucket 1 & 2 Flows
       document.getElementById('flowGrossProfit').textContent = `+ ${fmtRs(totalGrossProfit)}`;
       document.getElementById('flowOpExp').textContent = `− ${fmtRs(opExpTotal)}`;
       document.getElementById('flowRealProfit').textContent = fmtRs(realNetProfit);
-      document.getElementById('flowStock').textContent = `− ${fmtRs(stockTotal)}`;
-      document.getElementById('flowStockBal').textContent = fmtRs(stockBudgetBalance);
       document.getElementById('flowPersonal').textContent = `− ${fmtRs(persTotal)}`;
       document.getElementById('flowFinal').textContent = fmtRs(finalCash);
+
+      document.getElementById('flowCostPool').textContent = `+ ${fmtRs(totalCostPool)}`;
+      document.getElementById('flowStockPaid').textContent = `− ${fmtRs(stockPaid)}`;
+      document.getElementById('flowStockBal').textContent = fmtRs(stockPoolBalance);
+      document.getElementById('flowCreditPending').textContent = fmtRs(stockCredit);
+      document.getElementById('flowStockAfterCredit').textContent = fmtRs(stockAfterCredit);
 
       // Gross Profit Breakdown Bars
       const gpMax = Math.max(totalGrossProfit, 1);
@@ -1296,7 +1395,9 @@
 
       // Entry Lists
       document.getElementById('shopListTotal').textContent = fmtRs(shopTotal);
-      document.getElementById('shopList').innerHTML = d.shop.length ? d.shop.map(x => `
+      document.getElementById('shopList').innerHTML = d.shop.length ? d.shop.map(x => {
+        const c = (Number(x.amount) || 0) - (Number(x.profit) || 0);
+        return `
         <div class="entry-item">
           <div class="entry-main">
             <div class="entry-title">${x.note || 'Daily Shop Sale'}</div>
@@ -1304,13 +1405,17 @@
           </div>
           <div class="entry-right">
             <div class="entry-amt">${fmtRs(x.amount)}</div>
+            <div class="entry-cost">Cost Pool: ${fmtRs(c)}</div>
             <div class="entry-profit">Profit: ${fmtRs(x.profit)} (${Number(x.pct).toFixed(1)}%)</div>
             <button class="del-btn" onclick="deleteEntry('shop', ${x.id})">Delete</button>
           </div>
-        </div>`).join('') : '<div class="empty-state">තවම Shop Sales ඇතුළත් කර නැත.</div>';
+        </div>`;
+      }).join('') : '<div class="empty-state">තවම Shop Sales ඇතුළත් කර නැත.</div>';
 
       document.getElementById('wsListTotal').textContent = fmtRs(wsTotal);
-      document.getElementById('wsList').innerHTML = d.workshop.length ? d.workshop.map(x => `
+      document.getElementById('wsList').innerHTML = d.workshop.length ? d.workshop.map(x => {
+        const c = (Number(x.amount) || 0) - (Number(x.profit) || 0);
+        return `
         <div class="entry-item">
           <div class="entry-main">
             <div class="entry-title">${x.note || 'Workshop Job'}</div>
@@ -1318,13 +1423,17 @@
           </div>
           <div class="entry-right">
             <div class="entry-amt">${fmtRs(x.amount)}</div>
+            <div class="entry-cost">Cost Pool: ${fmtRs(c)}</div>
             <div class="entry-profit">Profit: ${fmtRs(x.profit)} (${Number(x.pct).toFixed(1)}%)</div>
             <button class="del-btn" onclick="deleteEntry('workshop', ${x.id})">Delete</button>
           </div>
-        </div>`).join('') : '<div class="empty-state">තවම Workshop Income ඇතුළත් කර නැත.</div>';
+        </div>`;
+      }).join('') : '<div class="empty-state">තවම Workshop Income ඇතුළත් කර නැත.</div>';
 
       document.getElementById('onListTotal').textContent = fmtRs(onTotal);
-      document.getElementById('onList').innerHTML = d.online.length ? d.online.map(x => `
+      document.getElementById('onList').innerHTML = d.online.length ? d.online.map(x => {
+        const c = (Number(x.amount) || 0) - (Number(x.profit) || 0);
+        return `
         <div class="entry-item">
           <div class="entry-main">
             <div class="entry-title">${x.week} • ${x.courier}</div>
@@ -1332,15 +1441,17 @@
           </div>
           <div class="entry-right">
             <div class="entry-amt">${fmtRs(x.amount)}</div>
+            <div class="entry-cost">Cost Pool: ${fmtRs(c)}</div>
             <div class="entry-profit">Profit: ${fmtRs(x.profit)} (${Number(x.pct).toFixed(1)}%)</div>
             <button class="del-btn" onclick="deleteEntry('online', ${x.id})">Delete</button>
           </div>
-        </div>`).join('') : '<div class="empty-state">තවම Online COD Income ඇතුළත් කර නැත.</div>';
+        </div>`;
+      }).join('') : '<div class="empty-state">තවම Online COD Income ඇතුළත් කර නැත.</div>';
 
       document.getElementById('stListTotal').textContent = fmtRs(stockTotal);
       document.getElementById('stList').innerHTML = d.stock.length ? d.stock.map(x => {
         const st = x.status || 'Paid';
-        const badge = st === 'Credit' ? `<span class="badge-credit">Credit</span>` : `<span class="badge-paid">Paid</span>`;
+        const badge = st === 'Credit' ? `<span class="badge-credit">Pending Credit</span>` : `<span class="badge-paid">Paid</span>`;
         return `
         <div class="entry-item">
           <div class="entry-main">
@@ -1348,9 +1459,9 @@
             <div class="entry-meta">${x.date}${x.phone ? ' • ' + x.phone : ''}${x.note ? ' • ' + x.note : ''}</div>
           </div>
           <div class="entry-right">
-            <div class="entry-amt" style="color:var(--warning)">${fmtRs(x.amount)}</div>
+            <div class="entry-amt" style="color:${st === 'Credit' ? '#fdba74' : 'var(--warning)'}">${fmtRs(x.amount)}</div>
             <div style="display:flex;gap:6px;justify-content:flex-end;align-items:center">
-              <button class="del-btn" style="color:var(--primary)" onclick="toggleStockStatus(${x.id})">${st === 'Credit' ? 'Mark Paid' : 'Set Credit'}</button>
+              <button class="del-btn" style="color:${st === 'Credit' ? '#4ade80' : 'var(--primary)'}" onclick="toggleStockStatus(${x.id})">${st === 'Credit' ? 'Mark Paid' : 'Set Credit'}</button>
               <button class="del-btn" onclick="deleteEntry('stock', ${x.id})">Delete</button>
             </div>
           </div>
@@ -1385,16 +1496,18 @@
 
       // Report Table
       document.getElementById('reportTableBody').innerHTML = `
-        <tr><td>Shop Daily Sale</td><td class="num">${fmtRs(shopTotal)}</td><td class="num" style="color:#4ade80">${fmtRs(shopProfit)}</td><td class="num">${shopPct.toFixed(1)}%</td></tr>
-        <tr><td>Workshop Income</td><td class="num">${fmtRs(wsTotal)}</td><td class="num" style="color:#4ade80">${fmtRs(wsProfit)}</td><td class="num">${wsPct.toFixed(1)}%</td></tr>
-        <tr><td>Online Delivery (COD)</td><td class="num">${fmtRs(onTotal)}</td><td class="num" style="color:#4ade80">${fmtRs(onProfit)}</td><td class="num">${onPct.toFixed(1)}%</td></tr>
-        <tr class="total-row"><td>මුළු Sale / Gross Profit</td><td class="num">${fmtRs(totalSale)}</td><td class="num">${fmtRs(totalGrossProfit)}</td><td class="num">${grossPct.toFixed(1)}%</td></tr>
-        <tr><td colspan="2">Shop Operating Expenses (Rent/Bill/Salary/Other)</td><td class="num" style="color:#f87171">−${fmtRs(opExpTotal)}</td><td class="num">-</td></tr>
-        <tr class="total-row"><td>Real Net Profit (ශුද්ද ලාබය)</td><td class="num">-</td><td class="num">${fmtRs(realNetProfit)}</td><td class="num">-</td></tr>
-        <tr><td colspan="2">Stock Purchases (Paid: ${fmtRs(stockPaid)} • Credit: ${fmtRs(stockCredit)})</td><td class="num" style="color:var(--warning)">−${fmtRs(stockTotal)}</td><td class="num">-</td></tr>
-        <tr class="total-row" style="color:var(--warning)"><td>Stock Budget Balance</td><td class="num">-</td><td class="num">${fmtRs(stockBudgetBalance)}</td><td class="num">-</td></tr>
-        <tr><td colspan="2">Personal Expenses</td><td class="num" style="color:#f472b6">−${fmtRs(persTotal)}</td><td class="num">-</td></tr>
-        <tr class="total-row" style="color:#4ade80"><td>අවසන් ඉතිරි මුදල (Final Remaining)</td><td class="num">-</td><td class="num">${fmtRs(finalCash)}</td><td class="num">-</td></tr>
+        <tr><td>Shop Daily Sale</td><td class="num">${fmtRs(shopTotal)}</td><td class="num" style="color:#fcd34d">${fmtRs(shopCost)}</td><td class="num" style="color:#4ade80">${fmtRs(shopProfit)}</td></tr>
+        <tr><td>Workshop Income</td><td class="num">${fmtRs(wsTotal)}</td><td class="num" style="color:#fcd34d">${fmtRs(wsCost)}</td><td class="num" style="color:#4ade80">${fmtRs(wsProfit)}</td></tr>
+        <tr><td>Online Delivery (COD)</td><td class="num">${fmtRs(onTotal)}</td><td class="num" style="color:#fcd34d">${fmtRs(onCost)}</td><td class="num" style="color:#4ade80">${fmtRs(onProfit)}</td></tr>
+        <tr class="total-row"><td>මුළු Sale / Cost Pool / Gross Profit</td><td class="num">${fmtRs(totalSale)}</td><td class="num" style="color:#fcd34d">${fmtRs(totalCostPool)}</td><td class="num">${fmtRs(totalGrossProfit)}</td></tr>
+        <tr><td colspan="3"><b>Bucket 1:</b> Shop Operating Expenses (Rent/Bill/Salary/Other)</td><td class="num" style="color:#f87171">−${fmtRs(opExpTotal)}</td></tr>
+        <tr class="total-row"><td>Real Net Profit (ශුද්ද ලාබය)</td><td class="num">-</td><td class="num">-</td><td class="num">${fmtRs(realNetProfit)}</td></tr>
+        <tr><td colspan="3">Personal Expenses</td><td class="num" style="color:#f472b6">−${fmtRs(persTotal)}</td></tr>
+        <tr class="total-row" style="color:#4ade80"><td>අතේ ඉතිරි වෙන ගාන (Final Remaining)</td><td class="num">-</td><td class="num">-</td><td class="num">${fmtRs(finalCash)}</td></tr>
+        <tr><td colspan="2"><b>Bucket 2:</b> Stock Purchases (Paid)</td><td class="num" style="color:#f87171">−${fmtRs(stockPaid)}</td><td class="num">-</td></tr>
+        <tr class="total-row" style="color:var(--warning)"><td colspan="2">Stock Pool Balance</td><td class="num">${fmtRs(stockPoolBalance)}</td><td class="num">-</td></tr>
+        <tr><td colspan="2">Pending Dealer Credit Bills</td><td class="num" style="color:#fdba74">${fmtRs(stockCredit)}</td><td class="num">-</td></tr>
+        <tr><td colspan="2" style="color:var(--muted)">Credit ගෙවූ පසු Stock Pool (Projected)</td><td class="num">${fmtRs(stockAfterCredit)}</td><td class="num">-</td></tr>
       `;
     }
 
@@ -1451,8 +1564,8 @@
           { id: 6, date: today, week: 'Week 2', courier: 'SL Post COD', amount: 28000, profit: 8400, pct: 30, note: '10 parcels settled' }
         ],
         stock: [
-          { id: 7, date: today, amount: 25000, dealer: 'Colombo Auto Lights', status: 'Paid', phone: '0771234567', note: 'BanlanX RGB DRL x10' },
-          { id: 12, date: today, amount: 15000, dealer: 'Kandy Moto Parts', status: 'Credit', phone: '0719876543', note: 'Jet Lights x10' }
+          { id: 7, date: today, amount: 85000, dealer: 'Colombo Auto Lights', status: 'Paid', phone: '0771234567', note: 'BanlanX RGB DRL x25' },
+          { id: 12, date: today, amount: 25000, dealer: 'Kandy Moto Parts', status: 'Credit', phone: '0719876543', note: 'Jet Lights x15' }
         ],
         shopexp: [
           { id: 8, date: today, category: 'Shop Rent', amount: 20000, note: 'Monthly rent' },
