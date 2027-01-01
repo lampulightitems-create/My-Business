@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LAMPU LIGHT ITEMS — Business & Profit Tracker (v5)</title>
+  <title>LAMPU LIGHT ITEMS — Business & Profit Tracker (v6)</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0f172a" />
@@ -252,27 +252,6 @@
       margin-top: 2px;
     }
 
-    /* Progress Bars */
-    .bar-item { margin-bottom: 10px; }
-    .bar-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.78rem;
-      margin-bottom: 4px;
-    }
-    .bar-track {
-      width: 100%;
-      height: 8px;
-      background: var(--bg);
-      border-radius: 99px;
-      overflow: hidden;
-    }
-    .bar-fill {
-      height: 100%;
-      border-radius: 99px;
-      transition: width 0.3s ease;
-    }
-
     /* Sub-tabs */
     .subtabs {
       display: flex;
@@ -386,6 +365,11 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .entry-item:hover {
+      border-color: var(--primary);
     }
     .entry-top-row {
       display: flex;
@@ -463,6 +447,16 @@
       color: #5eead4;
       margin-left: 5px;
     }
+    .badge-cf {
+      display: inline-block;
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: rgba(168,85,247,0.25);
+      color: #d8b4fe;
+      margin-left: 5px;
+    }
     .pay-history {
       background: rgba(30, 41, 59, 0.7);
       border-radius: 8px;
@@ -473,8 +467,14 @@
     .pay-history-row {
       display: flex;
       justify-content: space-between;
-      padding: 2px 0;
+      align-items: center;
+      padding: 4px 4px;
       border-bottom: 1px dashed rgba(51,65,85,0.7);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .pay-history-row:hover {
+      background: rgba(56,189,248,0.1);
     }
     .pay-history-row:last-child { border-bottom: none; }
     .action-bar {
@@ -550,6 +550,53 @@
       background: rgba(56,189,248,0.12);
     }
 
+    /* Modal for Editing */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      padding: 16px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-weight: 800;
+      font-size: 0.96rem;
+    }
+    .modal-close {
+      background: var(--surface-2);
+      border: none;
+      color: var(--text);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
     /* Report Table */
     table {
       width: 100%;
@@ -575,7 +622,7 @@
       border-radius: 99px;
       font-size: 0.82rem;
       font-weight: 700;
-      z-index: 100;
+      z-index: 300;
       transition: transform 0.25s ease;
       box-shadow: 0 8px 20px rgba(0,0,0,0.4);
     }
@@ -584,7 +631,7 @@
     /* Print Styles */
     @media print {
       body { background: #fff; color: #000; padding-bottom: 0; }
-      .header, .bottom-nav, .no-print, .subtabs, button { display: none !important; }
+      .header, .bottom-nav, .no-print, .subtabs, button, .modal-overlay { display: none !important; }
       .tab-page { display: none !important; }
       #tab-report { display: block !important; }
       .card { background: #fff; border: 1px solid #cbd5e1; color: #000; break-inside: avoid; }
@@ -598,12 +645,23 @@
 
   <div id="toast" class="toast">Saved!</div>
 
+  <!-- Edit Modal -->
+  <div id="editModal" class="modal-overlay" onclick="if(event.target===this) closeEditModal()">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span id="editModalTitle">Edit Entry</span>
+        <button class="modal-close" onclick="closeEditModal()">✕</button>
+      </div>
+      <div id="editModalBody"></div>
+    </div>
+  </div>
+
   <!-- Header -->
   <header class="header no-print">
     <div class="brand-row">
       <div>
         <div class="brand-title">LAMPU LIGHT ITEMS</div>
-        <div class="brand-sub">Profit, Stock Pool & Credits Tracker (v5)</div>
+        <div class="brand-sub">Profit, Stock Pool & Credits Tracker (v6)</div>
       </div>
       <button class="btn btn-secondary btn-sm" onclick="loadSampleData()">Demo Data</button>
     </div>
@@ -647,16 +705,16 @@
 
         <!-- PENDING DEALER CREDIT (PAYABLE) ALERT -->
         <div class="hero-card credit-alert" id="creditAlertCard" style="display:none">
-          <div class="bucket-badge bucket-credit">Pending Dealer Credits (Payables)</div>
-          <div class="hero-label">ගෙවන්න තියෙන ඉතිරි Credit (Remaining Payable)</div>
+          <div class="bucket-badge bucket-credit">Pending Dealer Credits (Carry Forward)</div>
+          <div class="hero-label">ගෙවන්න තියෙන ඉතිරි Credit (සියලු Cycles ඇතුළුව)</div>
           <div class="hero-val" id="homePendingCredit" style="color:#fdba74">Rs. 0.00</div>
           <div class="hero-sub" id="homeCreditCount">0 bills pending</div>
         </div>
 
         <!-- RECEIVABLES (අයවිය යුතු මුදල්) ALERT -->
         <div class="hero-card recv-alert" id="recvAlertCard" style="display:none">
-          <div class="bucket-badge bucket-recv">Receivables (ආපහු ලැබෙන්න තියෙන)</div>
-          <div class="hero-label">අපිට ලැබෙන්න තියෙන ඉතිරි හිඟ මුදල් (Pending Receivable)</div>
+          <div class="bucket-badge bucket-recv">Receivables (Carry Forward)</div>
+          <div class="hero-label">අපිට ලැබෙන්න තියෙන ඉතිරි හිඟ මුදල් (සියලු Cycles ඇතුළුව)</div>
           <div class="hero-val" id="homePendingRecv" style="color:#5eead4">Rs. 0.00</div>
           <div class="hero-sub" id="homeRecvCount">0 customers pending</div>
         </div>
@@ -737,7 +795,7 @@
           <span id="flowStockBal">Rs. 0</span>
         </div>
         <div class="flow-row">
-          <span>Pending Credit Bills (ගෙවන්න ඉතිරි)</span>
+          <span>Pending Credit Bills (Carry Forward ඇතුළුව)</span>
           <span id="flowCreditPending" style="color:#fdba74;font-weight:700">Rs. 0</span>
         </div>
         <div class="flow-row" style="font-size:0.78rem;color:var(--muted)">
@@ -790,7 +848,7 @@
           </form>
         </div>
         <div class="card">
-          <div class="card-title">මේ Cycle එකේ Shop Sales <span id="shopListTotal" style="color:var(--primary)">Rs. 0</span></div>
+          <div class="card-title">මේ Cycle එකේ Shop Sales (ළඟම දින උඩින්) <span id="shopListTotal" style="color:var(--primary)">Rs. 0</span></div>
           <div class="entry-list" id="shopList"></div>
         </div>
       </div>
@@ -822,7 +880,7 @@
           </form>
         </div>
         <div class="card">
-          <div class="card-title">මේ Cycle එකේ Workshop Income <span id="wsListTotal" style="color:var(--success)">Rs. 0</span></div>
+          <div class="card-title">මේ Cycle එකේ Workshop Income (ළඟම දින උඩින්) <span id="wsListTotal" style="color:var(--success)">Rs. 0</span></div>
           <div class="entry-list" id="wsList"></div>
         </div>
       </div>
@@ -873,7 +931,7 @@
           </form>
         </div>
         <div class="card">
-          <div class="card-title">මේ Cycle එකේ Online COD <span id="onListTotal" style="color:var(--purple)">Rs. 0</span></div>
+          <div class="card-title">මේ Cycle එකේ Online COD (ළඟම දින උඩින්) <span id="onListTotal" style="color:var(--purple)">Rs. 0</span></div>
           <div class="entry-list" id="onList"></div>
         </div>
       </div>
@@ -923,7 +981,7 @@
           </form>
         </div>
         <div class="card">
-          <div class="card-title">මේ Cycle එකේ Shop වියදම් <span id="seListTotal" style="color:var(--danger)">Rs. 0</span></div>
+          <div class="card-title">මේ Cycle එකේ Shop වියදම් (ළඟම දින උඩින්) <span id="seListTotal" style="color:var(--danger)">Rs. 0</span></div>
           <div class="entry-list" id="seList"></div>
         </div>
       </div>
@@ -970,7 +1028,7 @@
           </form>
         </div>
         <div class="card">
-          <div class="card-title">මේ Cycle එකේ Stock Purchases <span id="stListTotal" style="color:var(--warning)">Rs. 0</span></div>
+          <div class="card-title">මේ Cycle එකේ Stock Purchases (ළඟම දින උඩින්) <span id="stListTotal" style="color:var(--warning)">Rs. 0</span></div>
           <div class="entry-list" id="stList"></div>
         </div>
       </div>
@@ -998,7 +1056,7 @@
           </form>
         </div>
         <div class="card">
-          <div class="card-title">මේ Cycle එකේ Personal Expenses <span id="peListTotal" style="color:#f472b6">Rs. 0</span></div>
+          <div class="card-title">මේ Cycle එකේ Personal Expenses (ළඟම දින උඩින්) <span id="peListTotal" style="color:#f472b6">Rs. 0</span></div>
           <div class="entry-list" id="peList"></div>
         </div>
       </div>
@@ -1046,7 +1104,7 @@
           </form>
         </div>
         <div class="card">
-          <div class="card-title">ලැබෙන්න තියෙන හිඟ මුදල් ලැයිස්තුව <span id="rcListTotal" style="color:var(--teal)">Rs. 0</span></div>
+          <div class="card-title">ලැබෙන්න තියෙන හිඟ මුදල් (සියලු Cycles) <span id="rcListTotal" style="color:var(--teal)">Rs. 0</span></div>
           <div class="entry-list" id="rcList"></div>
         </div>
       </div>
@@ -1054,9 +1112,9 @@
       <!-- Payables Summary Panel -->
       <div id="cred-pay" class="subtab-panel" style="display:none">
         <div class="card">
-          <div class="card-title">ගෙවන්න තියෙන Dealer Credits <span id="payListTotal" style="color:#fdba74">Rs. 0</span></div>
+          <div class="card-title">ගෙවන්න තියෙන Dealer Credits (සියලු Cycles) <span id="payListTotal" style="color:#fdba74">Rs. 0</span></div>
           <p style="font-size:0.78rem;color:var(--muted);margin-bottom:10px">
-            Stock ගෙනාපුවා tab එකේ Credit දාපු සියලුම බිල් මෙතන පෙන්වයි. කොටස් විදියට ගෙවද්දි <b>+ ගෙවීමක් දාන්න</b> button එක press කරන්න.
+            පරණ මාසික cycles වල ඉතිරි credit බිල් ස්වයංක්‍රීයව ඉදිරි cycles වලට carry forward වේ. කොටස් ගෙවීමක් edit කරන්න එම payment line එක tap කරන්න.
           </p>
           <div class="entry-list" id="payList"></div>
         </div>
@@ -1066,7 +1124,7 @@
     <!-- ==================== TAB 5: REPORTS ==================== -->
     <section id="tab-report" class="tab-page">
       <div class="print-header">
-        <h2>LAMPU LIGHT ITEMS — Monthly Report (v5)</h2>
+        <h2>LAMPU LIGHT ITEMS — Monthly Report (v6)</h2>
         <div id="printCycleTitle"></div>
       </div>
 
@@ -1173,7 +1231,35 @@
       saveDB(db);
     }
 
-    // Helper: compute paid & remaining for a stock item (backward compatible with v1-v4)
+    // Sort helper: newest date first (ළඟම දින උඩටම)
+    function sortByDateDesc(arr) {
+      return [...arr].sort((a, b) => {
+        const da = a.date || '';
+        const db = b.date || '';
+        if (da !== db) return db.localeCompare(da);
+        return (b.id || 0) - (a.id || 0);
+      });
+    }
+
+    // Collect carry-forward pending items from previous cycles (and current cycle)
+    function getAllPendingAcrossCycles(listName) {
+      const db = loadDB();
+      const keys = Object.keys(db).sort().reverse();
+      const items = [];
+      keys.forEach(k => {
+        if (k > currentCycle) return; // only current and earlier cycles carry forward
+        const arr = (db[k] && db[k][listName]) ? db[k][listName] : [];
+        arr.forEach(x => {
+          const totals = listName === 'stock' ? getStockTotals(x) : getRecvTotals(x);
+          if (totals.remaining > 0) {
+            items.push({ ...x, _cycleKey: k, _isCarryForward: k !== currentCycle });
+          }
+        });
+      });
+      return sortByDateDesc(items);
+    }
+
+    // Helper: compute paid & remaining for a stock item
     function getStockTotals(x) {
       const total = Number(x.amount) || 0;
       if (Array.isArray(x.payments)) {
@@ -1250,6 +1336,7 @@
       });
     }
 
+    // ==================== ADD FUNCTIONS ====================
     function addShopSale(e) {
       e.preventDefault();
       const date = document.getElementById('shopDate').value;
@@ -1265,7 +1352,7 @@
         pct = amount > 0 ? (profit / amount) * 100 : 0;
       }
       const data = getCycleData();
-      data.shop.unshift({ id: Date.now(), date, amount, profit, pct, note });
+      data.shop.push({ id: Date.now(), date, amount, profit, pct, note });
       saveCycleData(data);
       e.target.reset();
       initDefaultDates();
@@ -1281,7 +1368,7 @@
       const note = document.getElementById('wsNote').value.trim();
       const profit = amount * (pct / 100);
       const data = getCycleData();
-      data.workshop.unshift({ id: Date.now(), date, amount, profit, pct, note });
+      data.workshop.push({ id: Date.now(), date, amount, profit, pct, note });
       saveCycleData(data);
       e.target.reset();
       document.getElementById('wsPct').value = 60;
@@ -1300,7 +1387,7 @@
       const note = document.getElementById('onNote').value.trim();
       const profit = amount * (pct / 100);
       const data = getCycleData();
-      data.online.unshift({ id: Date.now(), date, week, courier, amount, profit, pct, note });
+      data.online.push({ id: Date.now(), date, week, courier, amount, profit, pct, note });
       saveCycleData(data);
       e.target.reset();
       document.getElementById('onPct').value = 30;
@@ -1320,7 +1407,7 @@
       const note = document.getElementById('stNote').value.trim();
       const payments = initPaid > 0 ? [{ date, amount: initPaid, note: status === 'Paid' ? 'Full payment' : 'Advance paid' }] : [];
       const data = getCycleData();
-      data.stock.unshift({ id: Date.now(), date, amount, dealer, status: initPaid >= amount ? 'Paid' : 'Credit', phone, note, payments });
+      data.stock.push({ id: Date.now(), date, amount, dealer, status: initPaid >= amount ? 'Paid' : 'Credit', phone, note, payments });
       saveCycleData(data);
       e.target.reset();
       toggleInitialPaid();
@@ -1329,8 +1416,8 @@
       renderAll();
     }
 
-    function addStockPartialPayment(id) {
-      const data = getCycleData();
+    function addStockPartialPayment(id, cycleKey = currentCycle) {
+      const data = getCycleData(cycleKey);
       const item = data.stock.find(x => x.id === id);
       if (!item) return;
       const { remaining } = getStockTotals(item);
@@ -1340,14 +1427,12 @@
       const amt = parseFloat(input);
       if (isNaN(amt) || amt <= 0) return alert('නිවැරදි මුදලක් ඇතුළත් කරන්න.');
       const payAmt = Math.min(amt, remaining);
-      if (!Array.isArray(item.payments)) {
-        item.payments = [];
-      }
+      if (!Array.isArray(item.payments)) item.payments = [];
       const today = new Date().toLocaleDateString('en-CA');
       item.payments.push({ date: today, amount: payAmt, note: payAmt >= remaining ? 'Final settlement' : 'Partial payment' });
       const newTotals = getStockTotals(item);
       item.status = newTotals.remaining <= 0 ? 'Paid' : 'Credit';
-      saveCycleData(data);
+      saveCycleData(data, cycleKey);
       renderAll();
       showToast(newTotals.remaining <= 0 ? 'සම්පූර්ණයෙන් ගෙවා අවසන්!' : `Rs. ${payAmt} ගෙවීමක් සටහන් කළා!`);
     }
@@ -1362,7 +1447,7 @@
       const note = document.getElementById('rcNote').value.trim();
       const payments = initPaid > 0 ? [{ date, amount: initPaid, note: 'Advance received' }] : [];
       const data = getCycleData();
-      data.receivables.unshift({ id: Date.now(), date, amount, name, phone, note, payments });
+      data.receivables.push({ id: Date.now(), date, amount, name, phone, note, payments });
       saveCycleData(data);
       e.target.reset();
       initDefaultDates();
@@ -1370,8 +1455,8 @@
       renderAll();
     }
 
-    function addRecvPayment(id) {
-      const data = getCycleData();
+    function addRecvPayment(id, cycleKey = currentCycle) {
+      const data = getCycleData(cycleKey);
       const item = data.receivables.find(x => x.id === id);
       if (!item) return;
       const { remaining } = getRecvTotals(item);
@@ -1384,7 +1469,7 @@
       if (!Array.isArray(item.payments)) item.payments = [];
       const today = new Date().toLocaleDateString('en-CA');
       item.payments.push({ date: today, amount: recvAmt, note: recvAmt >= remaining ? 'Full settled' : 'Partial received' });
-      saveCycleData(data);
+      saveCycleData(data, cycleKey);
       renderAll();
       showToast(recvAmt >= remaining ? 'හිඟ මුදල සම්පූර්ණයෙන් ලැබුණා!' : `Rs. ${recvAmt} ලැබුණු බව සටහන් කළා!`);
     }
@@ -1396,7 +1481,7 @@
       const amount = parseFloat(document.getElementById('seAmount').value) || 0;
       const note = document.getElementById('seNote').value.trim();
       const data = getCycleData();
-      data.shopexp.unshift({ id: Date.now(), date, category, amount, note });
+      data.shopexp.push({ id: Date.now(), date, category, amount, note });
       saveCycleData(data);
       e.target.reset();
       initDefaultDates();
@@ -1410,7 +1495,7 @@
       const amount = parseFloat(document.getElementById('peAmount').value) || 0;
       const note = document.getElementById('peNote').value.trim();
       const data = getCycleData();
-      data.personal.unshift({ id: Date.now(), date, amount, note });
+      data.personal.push({ id: Date.now(), date, amount, note });
       saveCycleData(data);
       e.target.reset();
       initDefaultDates();
@@ -1418,34 +1503,201 @@
       renderAll();
     }
 
-    function deleteEntry(listName, id) {
+    function deleteEntry(listName, id, cycleKey = currentCycle) {
       if (!confirm('මේ entry එක delete කරන්නද?')) return;
-      const data = getCycleData();
+      const data = getCycleData(cycleKey);
       data[listName] = data[listName].filter(item => item.id !== id);
-      saveCycleData(data);
+      saveCycleData(data, cycleKey);
       renderAll();
       showToast('Deleted!');
+    }
+
+    // ==================== EDIT MODAL (TAP ANY ENTRY OR PAYMENT) ====================
+    function openEditModal(title, html) {
+      document.getElementById('editModalTitle').textContent = title;
+      document.getElementById('editModalBody').innerHTML = html;
+      document.getElementById('editModal').classList.add('show');
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').classList.remove('show');
+    }
+
+    function editEntry(listName, id, cycleKey = currentCycle) {
+      const data = getCycleData(cycleKey);
+      const item = data[listName].find(x => x.id === id);
+      if (!item) return;
+
+      let formHtml = '';
+      if (listName === 'shop' || listName === 'workshop' || listName === 'online') {
+        formHtml = `
+          <form onsubmit="saveEditedEntry(event, '${listName}', ${id}, '${cycleKey}')">
+            <div class="form-group"><label>දිනය (Date)</label><input type="date" id="edDate" value="${item.date || ''}" required /></div>
+            <div class="form-group"><label>මුළු මුදල (Amount Rs.)</label><input type="number" step="0.01" id="edAmount" value="${item.amount}" required /></div>
+            <div class="form-group"><label>ලාභ % (Profit %)</label><input type="number" step="0.1" id="edPct" value="${Number(item.pct || 0).toFixed(1)}" required /></div>
+            <div class="form-group"><label>සටහන (Note)</label><input type="text" id="edNote" value="${item.note || ''}" /></div>
+            <div class="modal-actions">
+              <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+              <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+          </form>`;
+      } else if (listName === 'shopexp') {
+        formHtml = `
+          <form onsubmit="saveEditedEntry(event, '${listName}', ${id}, '${cycleKey}')">
+            <div class="form-group"><label>දිනය (Date)</label><input type="date" id="edDate" value="${item.date || ''}" required /></div>
+            <div class="form-group"><label>මුදල (Amount Rs.)</label><input type="number" step="0.01" id="edAmount" value="${item.amount}" required /></div>
+            <div class="form-group"><label>විස්තරය (Note)</label><input type="text" id="edNote" value="${item.note || ''}" /></div>
+            <div class="modal-actions">
+              <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+              <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+          </form>`;
+      } else if (listName === 'personal') {
+        formHtml = `
+          <form onsubmit="saveEditedEntry(event, '${listName}', ${id}, '${cycleKey}')">
+            <div class="form-group"><label>දිනය (Date)</label><input type="date" id="edDate" value="${item.date || ''}" required /></div>
+            <div class="form-group"><label>මුදල (Amount Rs.)</label><input type="number" step="0.01" id="edAmount" value="${item.amount}" required /></div>
+            <div class="form-group"><label>විස්තරය (Note)</label><input type="text" id="edNote" value="${item.note || ''}" required /></div>
+            <div class="modal-actions">
+              <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+              <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+          </form>`;
+      } else if (listName === 'stock') {
+        formHtml = `
+          <form onsubmit="saveEditedEntry(event, 'stock', ${id}, '${cycleKey}')">
+            <div class="form-group"><label>දිනය (Date)</label><input type="date" id="edDate" value="${item.date || ''}" required /></div>
+            <div class="form-group"><label>Dealer නම</label><input type="text" id="edDealer" value="${item.dealer || ''}" required /></div>
+            <div class="form-group"><label>Phone</label><input type="tel" id="edPhone" value="${item.phone || ''}" /></div>
+            <div class="form-group"><label>මුළු බිල් ගාන (Total Rs.)</label><input type="number" step="0.01" id="edAmount" value="${item.amount}" required /></div>
+            <div class="form-group"><label>විස්තරය (Items)</label><input type="text" id="edNote" value="${item.note || ''}" /></div>
+            <div class="modal-actions">
+              <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+              <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+          </form>`;
+      } else if (listName === 'receivables') {
+        formHtml = `
+          <form onsubmit="saveEditedEntry(event, 'receivables', ${id}, '${cycleKey}')">
+            <div class="form-group"><label>දිනය (Date)</label><input type="date" id="edDate" value="${item.date || ''}" required /></div>
+            <div class="form-group"><label>Customer නම</label><input type="text" id="edName" value="${item.name || ''}" required /></div>
+            <div class="form-group"><label>Phone</label><input type="tel" id="edPhone" value="${item.phone || ''}" /></div>
+            <div class="form-group"><label>මුළු හිඟ මුදල (Total Rs.)</label><input type="number" step="0.01" id="edAmount" value="${item.amount}" required /></div>
+            <div class="form-group"><label>විස්තරය (Reason)</label><input type="text" id="edNote" value="${item.note || ''}" /></div>
+            <div class="modal-actions">
+              <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+              <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+          </form>`;
+      }
+      openEditModal('විස්තර Update කරන්න', formHtml);
+    }
+
+    function saveEditedEntry(e, listName, id, cycleKey) {
+      e.preventDefault();
+      const data = getCycleData(cycleKey);
+      const item = data[listName].find(x => x.id === id);
+      if (!item) return;
+
+      item.date = document.getElementById('edDate').value;
+      item.amount = parseFloat(document.getElementById('edAmount').value) || 0;
+      item.note = document.getElementById('edNote').value.trim();
+
+      if (listName === 'shop' || listName === 'workshop' || listName === 'online') {
+        item.pct = parseFloat(document.getElementById('edPct').value) || 0;
+        item.profit = item.amount * (item.pct / 100);
+      } else if (listName === 'stock') {
+        item.dealer = document.getElementById('edDealer').value.trim();
+        item.phone = document.getElementById('edPhone').value.trim();
+        const t = getStockTotals(item);
+        item.status = t.remaining <= 0 ? 'Paid' : 'Credit';
+      } else if (listName === 'receivables') {
+        item.name = document.getElementById('edName').value.trim();
+        item.phone = document.getElementById('edPhone').value.trim();
+      }
+
+      saveCycleData(data, cycleKey);
+      closeEditModal();
+      renderAll();
+      showToast('Updated successfully!');
+    }
+
+    function editSubPayment(listName, itemId, payIdx, cycleKey) {
+      const data = getCycleData(cycleKey);
+      const item = data[listName].find(x => x.id === itemId);
+      if (!item || !Array.isArray(item.payments) || !item.payments[payIdx]) return;
+      const p = item.payments[payIdx];
+
+      const html = `
+        <form onsubmit="saveSubPayment(event, '${listName}', ${itemId}, ${payIdx}, '${cycleKey}')">
+          <div class="form-group"><label>ගෙවූ / ලැබුණු දිනය (Date)</label><input type="date" id="epDate" value="${p.date || ''}" required /></div>
+          <div class="form-group"><label>මුදල (Amount Rs.)</label><input type="number" step="0.01" id="epAmount" value="${p.amount}" required /></div>
+          <div class="form-group"><label>සටහන (Note)</label><input type="text" id="epNote" value="${p.note || ''}" /></div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-danger" onclick="deleteSubPayment('${listName}', ${itemId}, ${payIdx}, '${cycleKey}')">Delete</button>
+            <button type="submit" class="btn btn-primary">Save</button>
+          </div>
+        </form>`;
+      openEditModal('Payment දිනය / ගාන Update කරන්න', html);
+    }
+
+    function saveSubPayment(e, listName, itemId, payIdx, cycleKey) {
+      e.preventDefault();
+      const data = getCycleData(cycleKey);
+      const item = data[listName].find(x => x.id === itemId);
+      if (!item || !Array.isArray(item.payments)) return;
+
+      item.payments[payIdx] = {
+        date: document.getElementById('epDate').value,
+        amount: parseFloat(document.getElementById('epAmount').value) || 0,
+        note: document.getElementById('epNote').value.trim()
+      };
+      if (listName === 'stock') {
+        item.status = getStockTotals(item).remaining <= 0 ? 'Paid' : 'Credit';
+      }
+      saveCycleData(data, cycleKey);
+      closeEditModal();
+      renderAll();
+      showToast('Payment Updated!');
+    }
+
+    function deleteSubPayment(listName, itemId, payIdx, cycleKey) {
+      if (!confirm('මේ payment entry එක delete කරන්නද?')) return;
+      const data = getCycleData(cycleKey);
+      const item = data[listName].find(x => x.id === itemId);
+      if (!item || !Array.isArray(item.payments)) return;
+      item.payments.splice(payIdx, 1);
+      if (listName === 'stock') {
+        item.status = getStockTotals(item).remaining <= 0 ? 'Paid' : 'Credit';
+      }
+      saveCycleData(data, cycleKey);
+      closeEditModal();
+      renderAll();
+      showToast('Payment Deleted!');
     }
 
     function sum(arr, key) {
       return arr.reduce((acc, x) => acc + (Number(x[key]) || 0), 0);
     }
 
-    function renderStockCard(x) {
+    // ==================== RENDER CARDS ====================
+    function renderStockCard(x, cycleKeyOverride = null) {
+      const ck = cycleKeyOverride || x._cycleKey || currentCycle;
       const { total, paid, remaining } = getStockTotals(x);
       let badge = `<span class="badge-paid">Full Paid</span>`;
       if (remaining > 0 && paid > 0) badge = `<span class="badge-partial">Partial</span>`;
       else if (remaining > 0 && paid === 0) badge = `<span class="badge-credit">Pending Credit</span>`;
+      const cfBadge = x._isCarryForward ? `<span class="badge-cf">පරණ Cycle (${ck})</span>` : '';
 
       const hist = (Array.isArray(x.payments) && x.payments.length > 0)
-        ? `<div class="pay-history">${x.payments.map(p => `<div class="pay-history-row"><span>${p.date} • ${p.note || 'Paid'}</span><span style="color:#4ade80;font-weight:700">${fmtRs(p.amount)}</span></div>`).join('')}</div>`
+        ? `<div class="pay-history">${x.payments.map((p, idx) => `<div class="pay-history-row" onclick="event.stopPropagation(); editSubPayment('stock', ${x.id}, ${idx}, '${ck}')"><span>✏️ ${p.date} • ${p.note || 'Paid'}</span><span style="color:#4ade80;font-weight:700">${fmtRs(p.amount)}</span></div>`).join('')}</div>`
         : '';
 
       return `
-        <div class="entry-item">
+        <div class="entry-item" onclick="editEntry('stock', ${x.id}, '${ck}')">
           <div class="entry-top-row">
             <div class="entry-main">
-              <div class="entry-title">${x.dealer}${badge}</div>
+              <div class="entry-title">${x.dealer}${badge}${cfBadge}</div>
               <div class="entry-meta">${x.date}${x.phone ? ' • ' + x.phone : ''}${x.note ? ' • ' + x.note : ''}</div>
               <div class="entry-meta" style="margin-top:3px">මුළු: ${fmtRs(total)} • <span style="color:#4ade80">ගෙවූ: ${fmtRs(paid)}</span> • <span style="color:#fdba74">ඉතිරි: ${fmtRs(remaining)}</span></div>
             </div>
@@ -1455,28 +1707,30 @@
             </div>
           </div>
           ${hist}
-          <div class="action-bar">
-            ${remaining > 0 ? `<button class="act-btn green" onclick="addStockPartialPayment(${x.id})">+ ගෙවීමක් දාන්න</button>` : ''}
-            <button class="del-btn" onclick="deleteEntry('stock', ${x.id})">Delete</button>
+          <div class="action-bar" onclick="event.stopPropagation()">
+            ${remaining > 0 ? `<button class="act-btn green" onclick="addStockPartialPayment(${x.id}, '${ck}')">+ ගෙවීමක් දාන්න</button>` : ''}
+            <button class="del-btn" onclick="deleteEntry('stock', ${x.id}, '${ck}')">Delete</button>
           </div>
         </div>`;
     }
 
-    function renderRecvCard(x) {
+    function renderRecvCard(x, cycleKeyOverride = null) {
+      const ck = cycleKeyOverride || x._cycleKey || currentCycle;
       const { total, received, remaining } = getRecvTotals(x);
       let badge = `<span class="badge-paid">Settled</span>`;
       if (remaining > 0 && received > 0) badge = `<span class="badge-partial">Partial</span>`;
       else if (remaining > 0 && received === 0) badge = `<span class="badge-recv">Pending</span>`;
+      const cfBadge = x._isCarryForward ? `<span class="badge-cf">පරණ Cycle (${ck})</span>` : '';
 
       const hist = (Array.isArray(x.payments) && x.payments.length > 0)
-        ? `<div class="pay-history">${x.payments.map(p => `<div class="pay-history-row"><span>${p.date} • ${p.note || 'Received'}</span><span style="color:#5eead4;font-weight:700">${fmtRs(p.amount)}</span></div>`).join('')}</div>`
+        ? `<div class="pay-history">${x.payments.map((p, idx) => `<div class="pay-history-row" onclick="event.stopPropagation(); editSubPayment('receivables', ${x.id}, ${idx}, '${ck}')"><span>✏️ ${p.date} • ${p.note || 'Received'}</span><span style="color:#5eead4;font-weight:700">${fmtRs(p.amount)}</span></div>`).join('')}</div>`
         : '';
 
       return `
-        <div class="entry-item">
+        <div class="entry-item" onclick="editEntry('receivables', ${x.id}, '${ck}')">
           <div class="entry-top-row">
             <div class="entry-main">
-              <div class="entry-title">${x.name}${badge}</div>
+              <div class="entry-title">${x.name}${badge}${cfBadge}</div>
               <div class="entry-meta">${x.date}${x.phone ? ' • ' + x.phone : ''}${x.note ? ' • ' + x.note : ''}</div>
               <div class="entry-meta" style="margin-top:3px">මුළු: ${fmtRs(total)} • <span style="color:#5eead4">ලැබුණු: ${fmtRs(received)}</span> • <span style="color:#fcd34d">ඉතිරි: ${fmtRs(remaining)}</span></div>
             </div>
@@ -1486,9 +1740,9 @@
             </div>
           </div>
           ${hist}
-          <div class="action-bar">
-            ${remaining > 0 ? `<button class="act-btn" onclick="addRecvPayment(${x.id})">+ ලැබුණු ගාන දාන්න</button>` : ''}
-            <button class="del-btn" onclick="deleteEntry('receivables', ${x.id})">Delete</button>
+          <div class="action-bar" onclick="event.stopPropagation()">
+            ${remaining > 0 ? `<button class="act-btn" onclick="addRecvPayment(${x.id}, '${ck}')">+ ලැබුණු ගාන දාන්න</button>` : ''}
+            <button class="del-btn" onclick="deleteEntry('receivables', ${x.id}, '${ck}')">Delete</button>
           </div>
         </div>`;
     }
@@ -1499,6 +1753,14 @@
       document.getElementById('printCycleTitle').textContent = `Cycle: ${range.label}`;
 
       const d = getCycleData();
+      const shopListSorted = sortByDateDesc(d.shop);
+      const wsListSorted = sortByDateDesc(d.workshop);
+      const onListSorted = sortByDateDesc(d.online);
+      const stListSorted = sortByDateDesc(d.stock);
+      const seListSorted = sortByDateDesc(d.shopexp);
+      const peListSorted = sortByDateDesc(d.personal);
+      const rcListSorted = sortByDateDesc(d.receivables);
+
       const shopTotal = sum(d.shop, 'amount');
       const shopProfit = sum(d.shop, 'profit');
       const shopCost = shopTotal - shopProfit;
@@ -1511,27 +1773,20 @@
       const onProfit = sum(d.online, 'profit');
       const onCost = onTotal - onProfit;
 
-      // Stock totals with partial payment support
-      let stockTotal = 0, stockPaid = 0, stockCredit = 0;
-      const pendingPayables = [];
+      // Current cycle stock paid & total
+      let stockTotal = 0, stockPaid = 0;
       d.stock.forEach(x => {
         const t = getStockTotals(x);
         stockTotal += t.total;
         stockPaid += t.paid;
-        stockCredit += t.remaining;
-        if (t.remaining > 0) pendingPayables.push(x);
       });
 
-      // Receivable totals with partial collection support
-      let recvTotal = 0, recvCollected = 0, recvPending = 0;
-      const pendingRecvs = [];
-      d.receivables.forEach(x => {
-        const t = getRecvTotals(x);
-        recvTotal += t.total;
-        recvCollected += t.received;
-        recvPending += t.remaining;
-        if (t.remaining > 0) pendingRecvs.push(x);
-      });
+      // Carry-forward Pending Payables & Receivables across cycles (<= currentCycle)
+      const pendingPayablesAll = getAllPendingAcrossCycles('stock');
+      const totalCreditPendingAll = pendingPayablesAll.reduce((acc, x) => acc + getStockTotals(x).remaining, 0);
+
+      const pendingRecvsAll = getAllPendingAcrossCycles('receivables');
+      const totalRecvPendingAll = pendingRecvsAll.reduce((acc, x) => acc + getRecvTotals(x).remaining, 0);
 
       const opExpTotal = sum(d.shopexp, 'amount');
       const persTotal = sum(d.personal, 'amount');
@@ -1545,7 +1800,7 @@
       const finalCash = realNetProfit - persTotal;
 
       const stockPoolBalance = totalCostPool - stockPaid;
-      const stockAfterCredit = stockPoolBalance - stockCredit;
+      const stockAfterCredit = stockPoolBalance - totalCreditPendingAll;
 
       const grossPct = totalSale > 0 ? (totalGrossProfit / totalSale) * 100 : 0;
 
@@ -1562,29 +1817,29 @@
       document.getElementById('homeStockPoolSub').textContent = `Cost Pool (${fmtRs(totalCostPool)}) − Stock Paid (${fmtRs(stockPaid)})`;
       document.getElementById('stockPoolCard').classList.toggle('loss', stockPoolBalance < 0);
 
-      // Pending Payable Alert
+      // Pending Payable Alert (Carry Forward)
       const creditCard = document.getElementById('creditAlertCard');
       const pendingListCard = document.getElementById('homePendingListCard');
-      if (stockCredit > 0) {
+      if (totalCreditPendingAll > 0) {
         creditCard.style.display = 'block';
         pendingListCard.style.display = 'block';
-        document.getElementById('homePendingCredit').textContent = fmtRs(stockCredit);
-        document.getElementById('homeCreditCount').textContent = `${pendingPayables.length} bill(s) pending • Credit ගෙවූ පසු Stock Pool: ${fmtRs(stockAfterCredit)}`;
-        document.getElementById('homePendingList').innerHTML = pendingPayables.map(renderStockCard).join('');
+        document.getElementById('homePendingCredit').textContent = fmtRs(totalCreditPendingAll);
+        document.getElementById('homeCreditCount').textContent = `${pendingPayablesAll.length} bill(s) pending (Carry Forward ඇතුළුව) • ගෙවූ පසු Stock Pool: ${fmtRs(stockAfterCredit)}`;
+        document.getElementById('homePendingList').innerHTML = pendingPayablesAll.map(x => renderStockCard(x, x._cycleKey)).join('');
       } else {
         creditCard.style.display = 'none';
         pendingListCard.style.display = 'none';
       }
 
-      // Pending Receivable Alert
+      // Pending Receivable Alert (Carry Forward)
       const recvCard = document.getElementById('recvAlertCard');
       const recvListCard = document.getElementById('homeRecvListCard');
-      if (recvPending > 0) {
+      if (totalRecvPendingAll > 0) {
         recvCard.style.display = 'block';
         recvListCard.style.display = 'block';
-        document.getElementById('homePendingRecv').textContent = fmtRs(recvPending);
-        document.getElementById('homeRecvCount').textContent = `${pendingRecvs.length} customer(s) pending • ලැබුණු මුළු ගාන: ${fmtRs(recvCollected)}`;
-        document.getElementById('homeRecvList').innerHTML = pendingRecvs.map(renderRecvCard).join('');
+        document.getElementById('homePendingRecv').textContent = fmtRs(totalRecvPendingAll);
+        document.getElementById('homeRecvCount').textContent = `${pendingRecvsAll.length} customer(s) pending (Carry Forward ඇතුළුව)`;
+        document.getElementById('homeRecvList').innerHTML = pendingRecvsAll.map(x => renderRecvCard(x, x._cycleKey)).join('');
       } else {
         recvCard.style.display = 'none';
         recvListCard.style.display = 'none';
@@ -1607,19 +1862,19 @@
       document.getElementById('flowCostPool').textContent = `+ ${fmtRs(totalCostPool)}`;
       document.getElementById('flowStockPaid').textContent = `− ${fmtRs(stockPaid)}`;
       document.getElementById('flowStockBal').textContent = fmtRs(stockPoolBalance);
-      document.getElementById('flowCreditPending').textContent = fmtRs(stockCredit);
+      document.getElementById('flowCreditPending').textContent = fmtRs(totalCreditPendingAll);
       document.getElementById('flowStockAfterCredit').textContent = fmtRs(stockAfterCredit);
 
-      // Lists
+      // Lists (sorted newest date first)
       document.getElementById('shopListTotal').textContent = fmtRs(shopTotal);
-      document.getElementById('shopList').innerHTML = d.shop.length ? d.shop.map(x => {
+      document.getElementById('shopList').innerHTML = shopListSorted.length ? shopListSorted.map(x => {
         const c = (Number(x.amount) || 0) - (Number(x.profit) || 0);
         return `
-        <div class="entry-item">
+        <div class="entry-item" onclick="editEntry('shop', ${x.id})">
           <div class="entry-top-row">
             <div class="entry-main">
               <div class="entry-title">${x.note || 'Daily Shop Sale'}</div>
-              <div class="entry-meta">${x.date}</div>
+              <div class="entry-meta">${x.date} • Tap to edit</div>
             </div>
             <div class="entry-right">
               <div class="entry-amt">${fmtRs(x.amount)}</div>
@@ -1627,19 +1882,19 @@
               <div class="entry-profit">Profit: ${fmtRs(x.profit)} (${Number(x.pct).toFixed(1)}%)</div>
             </div>
           </div>
-          <div class="action-bar"><button class="del-btn" onclick="deleteEntry('shop', ${x.id})">Delete</button></div>
+          <div class="action-bar" onclick="event.stopPropagation()"><button class="del-btn" onclick="deleteEntry('shop', ${x.id})">Delete</button></div>
         </div>`;
       }).join('') : '<div class="empty-state">තවම Shop Sales ඇතුළත් කර නැත.</div>';
 
       document.getElementById('wsListTotal').textContent = fmtRs(wsTotal);
-      document.getElementById('wsList').innerHTML = d.workshop.length ? d.workshop.map(x => {
+      document.getElementById('wsList').innerHTML = wsListSorted.length ? wsListSorted.map(x => {
         const c = (Number(x.amount) || 0) - (Number(x.profit) || 0);
         return `
-        <div class="entry-item">
+        <div class="entry-item" onclick="editEntry('workshop', ${x.id})">
           <div class="entry-top-row">
             <div class="entry-main">
               <div class="entry-title">${x.note || 'Workshop Job'}</div>
-              <div class="entry-meta">${x.date}</div>
+              <div class="entry-meta">${x.date} • Tap to edit</div>
             </div>
             <div class="entry-right">
               <div class="entry-amt">${fmtRs(x.amount)}</div>
@@ -1647,19 +1902,19 @@
               <div class="entry-profit">Profit: ${fmtRs(x.profit)} (${Number(x.pct).toFixed(1)}%)</div>
             </div>
           </div>
-          <div class="action-bar"><button class="del-btn" onclick="deleteEntry('workshop', ${x.id})">Delete</button></div>
+          <div class="action-bar" onclick="event.stopPropagation()"><button class="del-btn" onclick="deleteEntry('workshop', ${x.id})">Delete</button></div>
         </div>`;
       }).join('') : '<div class="empty-state">තවම Workshop Income ඇතුළත් කර නැත.</div>';
 
       document.getElementById('onListTotal').textContent = fmtRs(onTotal);
-      document.getElementById('onList').innerHTML = d.online.length ? d.online.map(x => {
+      document.getElementById('onList').innerHTML = onListSorted.length ? onListSorted.map(x => {
         const c = (Number(x.amount) || 0) - (Number(x.profit) || 0);
         return `
-        <div class="entry-item">
+        <div class="entry-item" onclick="editEntry('online', ${x.id})">
           <div class="entry-top-row">
             <div class="entry-main">
               <div class="entry-title">${x.week} • ${x.courier}</div>
-              <div class="entry-meta">${x.date}${x.note ? ' • ' + x.note : ''}</div>
+              <div class="entry-meta">${x.date}${x.note ? ' • ' + x.note : ''} • Tap to edit</div>
             </div>
             <div class="entry-right">
               <div class="entry-amt">${fmtRs(x.amount)}</div>
@@ -1667,47 +1922,56 @@
               <div class="entry-profit">Profit: ${fmtRs(x.profit)} (${Number(x.pct).toFixed(1)}%)</div>
             </div>
           </div>
-          <div class="action-bar"><button class="del-btn" onclick="deleteEntry('online', ${x.id})">Delete</button></div>
+          <div class="action-bar" onclick="event.stopPropagation()"><button class="del-btn" onclick="deleteEntry('online', ${x.id})">Delete</button></div>
         </div>`;
       }).join('') : '<div class="empty-state">තවම Online COD Income ඇතුළත් කර නැත.</div>';
 
       document.getElementById('stListTotal').textContent = fmtRs(stockTotal);
-      document.getElementById('stList').innerHTML = d.stock.length ? d.stock.map(renderStockCard).join('') : '<div class="empty-state">තවම Stock Purchases ඇතුළත් කර නැත.</div>';
+      document.getElementById('stList').innerHTML = stListSorted.length ? stListSorted.map(x => renderStockCard(x, currentCycle)).join('') : '<div class="empty-state">තවම Stock Purchases ඇතුළත් කර නැත.</div>';
 
-      document.getElementById('payListTotal').textContent = fmtRs(stockCredit);
-      document.getElementById('payList').innerHTML = pendingPayables.length ? pendingPayables.map(renderStockCard).join('') : '<div class="empty-state">ගෙවන්න තියෙන pending credits කිසිවක් නැත!</div>';
+      document.getElementById('payListTotal').textContent = fmtRs(totalCreditPendingAll);
+      document.getElementById('payList').innerHTML = pendingPayablesAll.length ? pendingPayablesAll.map(x => renderStockCard(x, x._cycleKey)).join('') : '<div class="empty-state">ගෙවන්න තියෙන pending credits කිසිවක් නැත!</div>';
 
-      document.getElementById('rcListTotal').textContent = fmtRs(recvPending);
-      document.getElementById('rcList').innerHTML = d.receivables.length ? d.receivables.map(renderRecvCard).join('') : '<div class="empty-state">තවම ලැබෙන්න තියෙන හිඟ මුදල් ඇතුළත් කර නැත.</div>';
+      // Combine carry-forward pending + current cycle receivables (deduplicated)
+      const combinedRecvMap = new Map();
+      pendingRecvsAll.forEach(x => combinedRecvMap.set(`${x._cycleKey}_${x.id}`, x));
+      rcListSorted.forEach(x => {
+        const key = `${currentCycle}_${x.id}`;
+        if (!combinedRecvMap.has(key)) combinedRecvMap.set(key, { ...x, _cycleKey: currentCycle, _isCarryForward: false });
+      });
+      const combinedRecvs = sortByDateDesc(Array.from(combinedRecvMap.values()));
+
+      document.getElementById('rcListTotal').textContent = fmtRs(totalRecvPendingAll);
+      document.getElementById('rcList').innerHTML = combinedRecvs.length ? combinedRecvs.map(x => renderRecvCard(x, x._cycleKey)).join('') : '<div class="empty-state">තවම ලැබෙන්න තියෙන හිඟ මුදල් ඇතුළත් කර නැත.</div>';
 
       document.getElementById('seListTotal').textContent = fmtRs(opExpTotal);
-      document.getElementById('seList').innerHTML = d.shopexp.length ? d.shopexp.map(x => `
-        <div class="entry-item">
+      document.getElementById('seList').innerHTML = seListSorted.length ? seListSorted.map(x => `
+        <div class="entry-item" onclick="editEntry('shopexp', ${x.id})">
           <div class="entry-top-row">
             <div class="entry-main">
               <div class="entry-title">${x.category}</div>
-              <div class="entry-meta">${x.date}${x.note ? ' • ' + x.note : ''}</div>
+              <div class="entry-meta">${x.date}${x.note ? ' • ' + x.note : ''} • Tap to edit</div>
             </div>
             <div class="entry-right">
               <div class="entry-amt" style="color:var(--danger)">${fmtRs(x.amount)}</div>
             </div>
           </div>
-          <div class="action-bar"><button class="del-btn" onclick="deleteEntry('shopexp', ${x.id})">Delete</button></div>
+          <div class="action-bar" onclick="event.stopPropagation()"><button class="del-btn" onclick="deleteEntry('shopexp', ${x.id})">Delete</button></div>
         </div>`).join('') : '<div class="empty-state">තවම Shop වියදම් ඇතුළත් කර නැත.</div>';
 
       document.getElementById('peListTotal').textContent = fmtRs(persTotal);
-      document.getElementById('peList').innerHTML = d.personal.length ? d.personal.map(x => `
-        <div class="entry-item">
+      document.getElementById('peList').innerHTML = peListSorted.length ? peListSorted.map(x => `
+        <div class="entry-item" onclick="editEntry('personal', ${x.id})">
           <div class="entry-top-row">
             <div class="entry-main">
               <div class="entry-title">${x.note}</div>
-              <div class="entry-meta">${x.date}</div>
+              <div class="entry-meta">${x.date} • Tap to edit</div>
             </div>
             <div class="entry-right">
               <div class="entry-amt" style="color:#f472b6">${fmtRs(x.amount)}</div>
             </div>
           </div>
-          <div class="action-bar"><button class="del-btn" onclick="deleteEntry('personal', ${x.id})">Delete</button></div>
+          <div class="action-bar" onclick="event.stopPropagation()"><button class="del-btn" onclick="deleteEntry('personal', ${x.id})">Delete</button></div>
         </div>`).join('') : '<div class="empty-state">තවම Personal Expenses ඇතුළත් කර නැත.</div>';
 
       // Report Table
@@ -1722,9 +1986,9 @@
         <tr class="total-row" style="color:#4ade80"><td>අතේ ඉතිරි වෙන ගාන (Final Remaining)</td><td class="num">-</td><td class="num">-</td><td class="num">${fmtRs(finalCash)}</td></tr>
         <tr><td colspan="2"><b>Bucket 2:</b> Stock Purchases (Paid / Partial)</td><td class="num" style="color:#f87171">−${fmtRs(stockPaid)}</td><td class="num">-</td></tr>
         <tr class="total-row" style="color:var(--warning)"><td colspan="2">Stock Pool Balance</td><td class="num">${fmtRs(stockPoolBalance)}</td><td class="num">-</td></tr>
-        <tr><td colspan="2">Pending Dealer Credit (Payables)</td><td class="num" style="color:#fdba74">${fmtRs(stockCredit)}</td><td class="num">-</td></tr>
+        <tr><td colspan="2">Pending Dealer Credit (Carry Forward)</td><td class="num" style="color:#fdba74">${fmtRs(totalCreditPendingAll)}</td><td class="num">-</td></tr>
         <tr><td colspan="2" style="color:var(--muted)">Credit ගෙවූ පසු Stock Pool</td><td class="num">${fmtRs(stockAfterCredit)}</td><td class="num">-</td></tr>
-        <tr><td colspan="3"><b>Receivables:</b> ආපහු ලැබෙන්න තියෙන ඉතිරි හිඟ මුදල්</td><td class="num" style="color:#5eead4">${fmtRs(recvPending)}</td></tr>
+        <tr><td colspan="3"><b>Receivables:</b> ආපහු ලැබෙන්න තියෙන ඉතිරි හිඟ මුදල් (Carry Forward)</td><td class="num" style="color:#5eead4">${fmtRs(totalRecvPendingAll)}</td></tr>
       `;
     }
 
