@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LAMPU LIGHT ITEMS — Business & Profit Tracker</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --purple: #a855f7;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Sinhala", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 86px;
+      line-height: 1.45;
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: var(--primary);
+    }
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .cycle-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 8px;
+    }
+    .cycle-btn {
+      background: var(--surface-2);
+      border: none;
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .cycle-btn:active { opacity: 0.7; }
+    .cycle-label {
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .cycle-label small {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+
+    .tab-page { display: none; }
+    .tab-page.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Hero Summary */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .hero-card {
+      border-radius: var(--radius);
+      padding: 14px;
+      border: 1px solid var(--border);
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+    }
+    .hero-card.full {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, #0284c7 0%, #0f172a 100%);
+      border-color: #0ea5e9;
+    }
+    .hero-card.final {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, #15803d 0%, #0f172a 100%);
+      border-color: #22c55e;
+    }
+    .hero-card.loss {
+      background: linear-gradient(135deg, #b91c1c 0%, #0f172a 100%) !important;
+      border-color: #ef4444 !important;
+    }
+    .hero-label {
+      font-size: 0.76rem;
+      color: #e2e8f0;
+      opacity: 0.9;
+      margin-bottom: 4px;
+    }
+    .hero-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .hero-sub {
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      margin-top: 3px;
+    }
+
+    /* KPI mini */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+    .kpi .lbl { font-size: 0.72rem; color: var(--muted); }
+    .kpi .val { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+    .kpi .pct {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(34,197,94,0.16);
+      color: #4ade80;
+    }
+
+    /* Progress Bars */
+    .bar-item { margin-bottom: 10px; }
+    .bar-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      margin-bottom: 4px;
+    }
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+
+    /* Sub-tabs */
+    .subtabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      overflow-x: auto;
+    }
+    .subtab {
+      flex: 1;
+      white-space: nowrap;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .subtab.active {
+      background: var(--primary-dark);
+      color: #fff;
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 9px;
+    }
+    .form-group.full { grid-column: 1 / -1; }
+    label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 11px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary-dark); color: #fff; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-danger { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 5px 9px; font-size: 0.74rem; width: auto; border-radius: 7px; }
+
+    /* Mode Toggle */
+    .toggle-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+    .toggle-pill {
+      flex: 1;
+      text-align: center;
+      padding: 7px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .toggle-pill.active {
+      background: rgba(56,189,248,0.18);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Entry List */
+    .entry-list { display: flex; flex-direction: column; gap: 8px; }
+    .entry-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .entry-main { flex: 1; min-width: 0; }
+    .entry-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .entry-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .entry-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .entry-amt {
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+    .entry-profit {
+      font-size: 0.72rem;
+      color: #4ade80;
+      font-weight: 600;
+    }
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: #f87171;
+      font-size: 0.75rem;
+      margin-top: 4px;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding: 18px 8px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .nav-btn span.ico { font-size: 1.15rem; }
+    .nav-btn.active {
+      color: var(--primary);
+      background: rgba(56,189,248,0.12);
+    }
+
+    /* Report Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+    th, td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.total-row td { font-weight: 800; color: var(--primary); border-top: 2px solid var(--border); }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: #16a34a;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      z-index: 100;
+      transition: transform 0.25s ease;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* Print Styles */
+    @media print {
+      body { background: #fff; color: #000; padding-bottom: 0; }
+      .header, .bottom-nav, .no-print, .subtabs, button { display: none !important; }
+      .tab-page { display: none !important; }
+      #tab-report { display: block !important; }
+      .card { background: #fff; border: 1px solid #cbd5e1; color: #000; break-inside: avoid; }
+      th, td { border-color: #cbd5e1; color: #000; }
+      .print-header { display: block !important; margin-bottom: 14px; border-bottom: 2px solid #000; padding-bottom: 8px; }
+    }
+    .print-header { display: none; }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast">Saved!</div>
+
+  <!-- Header -->
+  <header class="header no-print">
+    <div class="brand-row">
+      <div>
+        <div class="brand-title">LAMPU LIGHT ITEMS</div>
+        <div class="brand-sub">Daily Sales, Workshop & Profit Tracker</div>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="loadSampleData()">Demo Data</button>
+    </div>
+    <div class="cycle-bar">
+      <button class="cycle-btn" onclick="changeCycle(-1)">‹</button>
+      <div class="cycle-label" id="cycleLabel">
+        Loading...
+        <small>මාසික Cycle (26 සිට 25 දක්වා)</small>
+      </div>
+      <button class="cycle-btn" onclick="changeCycle(1)">›</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== TAB 1: HOME ==================== -->
+    <section id="tab-home" class="tab-page active">
+      <div class="hero-grid">
+        <div class="hero-card full" id="netProfitCard">
+          <div class="hero-label">ශුද්ද ව්‍යාපාරික ලාබය (Net Business Profit)</div>
+          <div class="hero-val" id="homeNetProfit">Rs. 0.00</div>
+          <div class="hero-sub" id="homeNetMargin">සියලුම ව්‍යාපාරික වියදම් අඩු කළ පසු • 0% Margin</div>
+        </div>
+        <div class="hero-card final" id="finalCashCard">
+          <div class="hero-label">පුද්ගලික වියදම් ගියාම අතේ ඉතිරිය (Final Remaining Cash)</div>
+          <div class="hero-val" id="homeFinalCash">Rs. 0.00</div>
+          <div class="hero-sub" id="homePersonalNote">Personal Expenses: Rs. 0.00</div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="lbl">මුළු ආදායම (Total Sale / Income)</div>
+          <div class="val" id="homeTotalIncome" style="color:var(--primary)">Rs. 0</div>
+          <div class="pct" id="homeGrossProfitBadge">Gross Profit: 0%</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">මුළු ව්‍යාපාරික වියදම් (Expenses + Stock)</div>
+          <div class="val" id="homeTotalExpenses" style="color:var(--danger)">Rs. 0</div>
+          <div class="pct" style="background:rgba(239,68,68,0.16);color:#fca5a5" id="homeExpenseRatio">0% of Income</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Shop Daily Sale</div>
+          <div class="val" id="homeShopSale">Rs. 0</div>
+          <div class="pct" id="homeShopPct">ලාබය: 0%</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Workshop Income</div>
+          <div class="val" id="homeWorkshopSale">Rs. 0</div>
+          <div class="pct" id="homeWorkshopPct">ලාබය: 0%</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Online Delivery (COD)</div>
+          <div class="val" id="homeOnlineSale">Rs. 0</div>
+          <div class="pct" id="homeOnlinePct">ලාබය: 0%</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Stock ගෙනාපු මුදල (Purchases)</div>
+          <div class="val" id="homeStockTotal">Rs. 0</div>
+          <div class="pct" style="background:rgba(245,158,11,0.16);color:#fcd34d" id="homeStockCount">0 Bills</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">ආදායම් බෙදී යාම (Income Breakdown)</div>
+        <div class="bar-item">
+          <div class="bar-top"><span>Shop Sale</span><span id="barShopTxt">0%</span></div>
+          <div class="bar-track"><div class="bar-fill" id="barShop" style="width:0%;background:var(--primary)"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-top"><span>Workshop Income</span><span id="barWorkshopTxt">0%</span></div>
+          <div class="bar-track"><div class="bar-fill" id="barWorkshop" style="width:0%;background:var(--success)"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-top"><span>Online COD</span><span id="barOnlineTxt">0%</span></div>
+          <div class="bar-track"><div class="bar-fill" id="barOnline" style="width:0%;background:var(--purple)"></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">වියදම් බෙදී යාම (Expense Breakdown)</div>
+        <div class="bar-item">
+          <div class="bar-top"><span>Stock Purchases</span><span id="barStockTxt">Rs. 0</span></div>
+          <div class="bar-track"><div class="bar-fill" id="barStock" style="width:0%;background:var(--warning)"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-top"><span>Shop Rent / Bill / Salary / Other</span><span id="barOpTxt">Rs. 0</span></div>
+          <div class="bar-track"><div class="bar-fill" id="barOp" style="width:0%;background:var(--danger)"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-top"><span>Personal Expenses</span><span id="barPersTxt">Rs. 0</span></div>
+          <div class="bar-track"><div class="bar-fill" id="barPers" style="width:0%;background:#ec4899"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: INCOME ==================== -->
+    <section id="tab-income" class="tab-page">
+      <div class="subtabs">
+        <button class="subtab active" onclick="switchSubtab('income', 'shop', this)">Shop Sale</button>
+        <button class="subtab" onclick="switchSubtab('income', 'workshop', this)">Workshop</button>
+        <button class="subtab" onclick="switchSubtab('income', 'online', this)">Online COD</button>
+      </div>
+
+      <!-- Shop Sale Form -->
+      <div id="income-shop" class="subtab-panel">
+        <div class="card">
+          <div class="card-title">Daily Shop Sale Add කරන්න</div>
+          <div class="toggle-row">
+            <div class="toggle-pill active" id="shopModePct" onclick="setShopMode('pct')">ලාභය % එකෙන් දාන්න</div>
+            <div class="toggle-pill" id="shopModeCost" onclick="setShopMode('cost')">Cost එක දාන්න</div>
+          </div>
+          <form onsubmit="addShopSale(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>දිනය (Date)</label>
+                <input type="date" id="shopDate" required />
+              </div>
+              <div class="form-group">
+                <label>මුළු Sale එක (Rs.)</label>
+                <input type="number" id="shopAmount" step="0.01" min="0" placeholder="0" required />
+              </div>
+              <div class="form-group" id="shopPctWrap">
+                <label>ලාභ ප්‍රතිශතය (Profit %)</label>
+                <input type="number" id="shopPct" step="0.1" min="0" max="100" value="25" placeholder="25" />
+              </div>
+              <div class="form-group" id="shopCostWrap" style="display:none">
+                <label>බඩු වියදම / Cost (Rs.)</label>
+                <input type="number" id="shopCost" step="0.01" min="0" placeholder="0" />
+              </div>
+              <div class="form-group full">
+                <label>සටහනක් (Note - optional)</label>
+                <input type="text" id="shopNote" placeholder="උදා: DRL, Bulbs, Wiring..." />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">+ Shop Sale Save කරන්න</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-title">මේ Cycle එකේ Shop Sales <span id="shopListTotal" style="color:var(--primary)">Rs. 0</span></div>
+          <div class="entry-list" id="shopList"></div>
+        </div>
+      </div>
+
+      <!-- Workshop Form -->
+      <div id="income-workshop" class="subtab-panel" style="display:none">
+        <div class="card">
+          <div class="card-title">Workshop Daily Income Add කරන්න</div>
+          <form onsubmit="addWorkshop(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>දිනය (Date)</label>
+                <input type="date" id="wsDate" required />
+              </div>
+              <div class="form-group">
+                <label>මුළු ආදායම (Rs.)</label>
+                <input type="number" id="wsAmount" step="0.01" min="0" placeholder="0" required />
+              </div>
+              <div class="form-group">
+                <label>ලාභ ප්‍රතිශතය (Profit %)</label>
+                <input type="number" id="wsPct" step="0.1" min="0" max="100" value="60" placeholder="60" />
+              </div>
+              <div class="form-group">
+                <label>සටහනක් (Bike / Work)</label>
+                <input type="text" id="wsNote" placeholder="උදා: FZ DRL fixing, Pulsar wiring" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-success">+ Workshop Income Save කරන්න</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-title">මේ Cycle එකේ Workshop Income <span id="wsListTotal" style="color:var(--success)">Rs. 0</span></div>
+          <div class="entry-list" id="wsList"></div>
+        </div>
+      </div>
+
+      <!-- Online COD Form -->
+      <div id="income-online" class="subtab-panel" style="display:none">
+        <div class="card">
+          <div class="card-title">Weekly Online Delivery (COD) Income</div>
+          <form onsubmit="addOnline(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>සතිය / ලැබුණු දිනය</label>
+                <input type="date" id="onDate" required />
+              </div>
+              <div class="form-group">
+                <label>සතිය (Week Label)</label>
+                <select id="onWeek">
+                  <option value="Week 1">Week 1</option>
+                  <option value="Week 2">Week 2</option>
+                  <option value="Week 3">Week 3</option>
+                  <option value="Week 4">Week 4</option>
+                  <option value="Week 5">Week 5</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Courier සමාගම</label>
+                <select id="onCourier">
+                  <option value="Koombiyoo Delivery">Koombiyoo Delivery</option>
+                  <option value="SL Post COD">SL Post COD</option>
+                  <option value="Bank Transfer">Bank Transfer</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>ලැබුණු COD මුදල (Rs.)</label>
+                <input type="number" id="onAmount" step="0.01" min="0" placeholder="0" required />
+              </div>
+              <div class="form-group">
+                <label>ලාභ ප්‍රතිශතය (Profit %)</label>
+                <input type="number" id="onPct" step="0.1" min="0" max="100" value="30" />
+              </div>
+              <div class="form-group">
+                <label>සටහනක් (Orders count / Ref)</label>
+                <input type="text" id="onNote" placeholder="උදා: 14 parcels settled" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="background:#7e22ce">+ Online COD Save කරන්න</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-title">මේ Cycle එකේ Online COD <span id="onListTotal" style="color:var(--purple)">Rs. 0</span></div>
+          <div class="entry-list" id="onList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: EXPENSES ==================== -->
+    <section id="tab-expenses" class="tab-page">
+      <div class="subtabs">
+        <button class="subtab active" onclick="switchSubtab('exp', 'stock', this)">Stock ගෙනාපුවා</button>
+        <button class="subtab" onclick="switchSubtab('exp', 'shopexp', this)">Shop වියදම්</button>
+        <button class="subtab" onclick="switchSubtab('exp', 'personal', this)">Personal</button>
+      </div>
+
+      <!-- Stock Purchases -->
+      <div id="exp-stock" class="subtab-panel">
+        <div class="card">
+          <div class="card-title">Stock Purchase Add කරන්න (Dealer විස්තර එක්ක)</div>
+          <form onsubmit="addStock(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>දිනය (Date)</label>
+                <input type="date" id="stDate" required />
+              </div>
+              <div class="form-group">
+                <label>බිල් ගාන (Amount Rs.)</label>
+                <input type="number" id="stAmount" step="0.01" min="0" placeholder="0" required />
+              </div>
+              <div class="form-group">
+                <label>Dealer ගේ නම</label>
+                <input type="text" id="stDealer" placeholder="උදා: Kandy Auto Lights" required />
+              </div>
+              <div class="form-group">
+                <label>Dealer Phone (Optional)</label>
+                <input type="tel" id="stPhone" placeholder="07X XXX XXXX" />
+              </div>
+              <div class="form-group full">
+                <label>ගත්ත බඩු විස්තර (Items / Bill No)</label>
+                <input type="text" id="stNote" placeholder="උදා: RGB DRL x20, Jet Lights x10" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="background:#d97706">+ Stock Purchase Save කරන්න</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-title">මේ Cycle එකේ Stock Purchases <span id="stListTotal" style="color:var(--warning)">Rs. 0</span></div>
+          <div class="entry-list" id="stList"></div>
+        </div>
+      </div>
+
+      <!-- Shop Operating Expenses -->
+      <div id="exp-shopexp" class="subtab-panel" style="display:none">
+        <div class="card">
+          <div class="card-title">Shop වියදම් (Rent, Bill, Salary, etc.)</div>
+          <form onsubmit="addShopExp(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>දිනය (Date)</label>
+                <input type="date" id="seDate" required />
+              </div>
+              <div class="form-group">
+                <label>වියදම් වර්ගය (Category)</label>
+                <select id="seCat">
+                  <option value="Shop Rent">Shop Rent (කුලිය)</option>
+                  <option value="Electricity Bill">Electricity Bill (විදුලි බිල)</option>
+                  <option value="Total Salary">Total Salary (වැටුප්)</option>
+                  <option value="Transport / Fuel">Transport / Fuel</option>
+                  <option value="Packaging / Tape">Packaging / Tape</option>
+                  <option value="Ads / Marketing">Ads / Marketing</option>
+                  <option value="Water / Internet">Water / Internet</option>
+                  <option value="Other Shop Expense">Other Shop Expense</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>මුදල (Rs.)</label>
+                <input type="number" id="seAmount" step="0.01" min="0" placeholder="0" required />
+              </div>
+              <div class="form-group">
+                <label>විස්තරය (Note)</label>
+                <input type="text" id="seNote" placeholder="Optional note" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="background:#dc2626">+ Shop Expense Save කරන්න</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-title">මේ Cycle එකේ Shop වියදම් <span id="seListTotal" style="color:var(--danger)">Rs. 0</span></div>
+          <div class="entry-list" id="seList"></div>
+        </div>
+      </div>
+
+      <!-- Personal Expenses -->
+      <div id="exp-personal" class="subtab-panel" style="display:none">
+        <div class="card">
+          <div class="card-title">Personal Expenses Add කරන්න</div>
+          <form onsubmit="addPersonal(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>දිනය (Date)</label>
+                <input type="date" id="peDate" required />
+              </div>
+              <div class="form-group">
+                <label>මුදල (Rs.)</label>
+                <input type="number" id="peAmount" step="0.01" min="0" placeholder="0" required />
+              </div>
+              <div class="form-group full">
+                <label>විස්තරය (කෑම, ගමන්, පුද්ගලික...)</label>
+                <input type="text" id="peNote" placeholder="උදා: Family groceries, Fuel, etc." required />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="background:#db2777">+ Personal Expense Save කරන්න</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-title">මේ Cycle එකේ Personal Expenses <span id="peListTotal" style="color:#f472b6">Rs. 0</span></div>
+          <div class="entry-list" id="peList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: REPORTS ==================== -->
+    <section id="tab-report" class="tab-page">
+      <div class="print-header">
+        <h2>LAMPU LIGHT ITEMS — Monthly Profit & Loss Report</h2>
+        <div id="printCycleTitle"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">මාසික වාර්තාව (26 – 25 Cycle Summary)</div>
+        <table>
+          <thead>
+            <tr>
+              <th>විස්තරය (Item)</th>
+              <th class="num">මුදල (Rs.)</th>
+              <th class="num">ලාබය %</th>
+            </tr>
+          </thead>
+          <tbody id="reportTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card no-print">
+        <div class="card-title">PDF Report & Data Backup</div>
+        <div style="display:grid;gap:9px">
+          <button class="btn btn-primary" onclick="window.print()">Print / Save PDF Report</button>
+          <button class="btn btn-secondary" onclick="exportBackup()">Download JSON Backup</button>
+          <label class="btn btn-secondary" style="margin:0;cursor:pointer">
+            Restore JSON Backup
+            <input type="file" accept=".json" style="display:none" onchange="importBackup(event)" />
+          </label>
+          <button class="btn btn-danger" onclick="clearCurrentCycle()">මේ Cycle එකේ Data Clear කරන්න</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav no-print">
+    <button class="nav-btn active" onclick="switchTab('home', this)">
+      <span class="ico">🏠</span><span>මුල් පිටුව</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('income', this)">
+      <span class="ico">💰</span><span>ආදායම්</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('expenses', this)">
+      <span class="ico">🧾</span><span>වියදම්</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('report', this)">
+      <span class="ico">📊</span><span>වාර්තා</span>
+    </button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'lampu_grossprofit_v1';
+    let shopMode = 'pct';
+
+    // Determine 26th-to-25th cycle key (represented by the END month YYYY-MM)
+    // E.g. Dec 26, 2026 to Jan 25, 2027 => key "2027-01"
+    function getCycleKeyFromDate(d) {
+      const year = d.getFullYear();
+      const month = d.getMonth(); // 0-11
+      const day = d.getDate();
+      if (day >= 26) {
+        const next = new Date(year, month + 1, 1);
+        return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`;
+      }
+      return `${year}-${String(month + 1).padStart(2, '0')}`;
+    }
+
+    function getCycleRange(key) {
+      const [y, m] = key.split('-').map(Number); // m is 1-12
+      const start = new Date(y, m - 2, 26);
+      const end = new Date(y, m - 1, 25);
+      const fmt = (dt) => dt.toLocaleDateString('en-CA'); // YYYY-MM-DD
+      const pretty = (dt) => dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      return { start, end, startStr: fmt(start), endStr: fmt(end), label: `${pretty(start)} – ${pretty(end)}` };
+    }
+
+    let currentCycle = getCycleKeyFromDate(new Date());
+
+    function loadDB() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveDB(db) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    function getCycleData(key = currentCycle) {
+      const db = loadDB();
+      if (!db[key]) {
+        db[key] = { shop: [], workshop: [], online: [], stock: [], shopexp: [], personal: [] };
+      }
+      return db[key];
+    }
+
+    function saveCycleData(data, key = currentCycle) {
+      const db = loadDB();
+      db[key] = data;
+      saveDB(db);
+    }
+
+    function fmtRs(n) {
+      const num = Number(n) || 0;
+      return 'Rs. ' + num.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function changeCycle(delta) {
+      const [y, m] = currentCycle.split('-').map(Number);
+      const next = new Date(y, m - 1 + delta, 1);
+      currentCycle = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`;
+      renderAll();
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderAll();
+    }
+
+    function switchSubtab(group, name, btn) {
+      const parent = btn.closest('.tab-page');
+      parent.querySelectorAll('.subtab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      parent.querySelectorAll('.subtab-panel').forEach(p => p.style.display = 'none');
+      document.getElementById(group + '-' + name).style.display = 'block';
+    }
+
+    function setShopMode(mode) {
+      shopMode = mode;
+      document.getElementById('shopModePct').classList.toggle('active', mode === 'pct');
+      document.getElementById('shopModeCost').classList.toggle('active', mode === 'cost');
+      document.getElementById('shopPctWrap').style.display = mode === 'pct' ? 'flex' : 'none';
+      document.getElementById('shopCostWrap').style.display = mode === 'cost' ? 'flex' : 'none';
+    }
+
+    function initDefaultDates() {
+      const today = new Date().toLocaleDateString('en-CA');
+      ['shopDate', 'wsDate', 'onDate', 'stDate', 'seDate', 'peDate'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && !el.value) el.value = today;
+      });
+    }
+
+    // ---- Add Entries ----
+    function addShopSale(e) {
+      e.preventDefault();
+      const date = document.getElementById('shopDate').value;
+      const amount = parseFloat(document.getElementById('shopAmount').value) || 0;
+      const note = document.getElementById('shopNote').value.trim();
+      let profit = 0, pct = 0;
+      if (shopMode === 'pct') {
+        pct = parseFloat(document.getElementById('shopPct').value) || 0;
+        profit = amount * (pct / 100);
+      } else {
+        const cost = parseFloat(document.getElementById('shopCost').value) || 0;
+        profit = amount - cost;
+        pct = amount > 0 ? (profit / amount) * 100 : 0;
+      }
+      const data = getCycleData();
+      data.shop.unshift({ id: Date.now(), date, amount, profit, pct, note });
+      saveCycleData(data);
+      e.target.reset();
+      initDefaultDates();
+      showToast('Shop Sale Saved!');
+      renderAll();
+    }
+
+    function addWorkshop(e) {
+      e.preventDefault();
+      const date = document.getElementById('wsDate').value;
+      const amount = parseFloat(document.getElementById('wsAmount').value) || 0;
+      const pct = parseFloat(document.getElementById('wsPct').value) || 0;
+      const note = document.getElementById('wsNote').value.trim();
+      const profit = amount * (pct / 100);
+      const data = getCycleData();
+      data.workshop.unshift({ id: Date.now(), date, amount, profit, pct, note });
+      saveCycleData(data);
+      e.target.reset();
+      document.getElementById('wsPct').value = 60;
+      initDefaultDates();
+      showToast('Workshop Income Saved!');
+      renderAll();
+    }
+
+    function addOnline(e) {
+      e.preventDefault();
+      const date = document.getElementById('onDate').value;
+      const week = document.getElementById('onWeek').value;
+      const courier = document.getElementById('onCourier').value;
+      const amount = parseFloat(document.getElementById('onAmount').value) || 0;
+      const pct = parseFloat(document.getElementById('onPct').value) || 0;
+      const note = document.getElementById('onNote').value.trim();
+      const profit = amount * (pct / 100);
+      const data = getCycleData();
+      data.online.unshift({ id: Date.now(), date, week, courier, amount, profit, pct, note });
+      saveCycleData(data);
+      e.target.reset();
+      document.getElementById('onPct').value = 30;
+      initDefaultDates();
+      showToast('Online COD Saved!');
+      renderAll();
+    }
+
+    function addStock(e) {
+      e.preventDefault();
+      const date = document.getElementById('stDate').value;
+      const amount = parseFloat(document.getElementById('stAmount').value) || 0;
+      const dealer = document.getElementById('stDealer').value.trim();
+      const phone = document.getElementById('stPhone').value.trim();
+      const note = document.getElementById('stNote').value.trim();
+      const data = getCycleData();
+      data.stock.unshift({ id: Date.now(), date, amount, dealer, phone, note });
+      saveCycleData(data);
+      e.target.reset();
+      initDefaultDates();
+      showToast('Stock Purchase Saved!');
+      renderAll();
+    }
+
+    function addShopExp(e) {
+      e.preventDefault();
+      const date = document.getElementById('seDate').value;
+      const category = document.getElementById('seCat').value;
+      const amount = parseFloat(document.getElementById('seAmount').value) || 0;
+      const note = document.getElementById('seNote').value.trim();
+      const data = getCycleData();
+      data.shopexp.unshift({ id: Date.now(), date, category, amount, note });
+      saveCycleData(data);
+      e.target.reset();
+      initDefaultDates();
+      showToast('Shop Expense Saved!');
+      renderAll();
+    }
+
+    function addPersonal(e) {
+      e.preventDefault();
+      const date = document.getElementById('peDate').value;
+      const amount = parseFloat(document.getElementById('peAmount').value) || 0;
+      const note = document.getElementById('peNote').value.trim();
+      const data = getCycleData();
+      data.personal.unshift({ id: Date.now(), date, amount, note });
+      saveCycleData(data);
+      e.target.reset();
+      initDefaultDates();
+      showToast('Personal Expense Saved!');
+      renderAll();
+    }
+
+    function deleteEntry(listName, id) {
+      if (!confirm('මේ entry එක delete කරන්නද?')) return;
+      const data = getCycleData();
+      data[listName] = data[listName].filter(item => item.id !== id);
+      saveCycleData(data);
+      renderAll();
+      showToast('Deleted!');
+    }
+
+    // ---- Render ----
+    function sum(arr, key) {
+      return arr.reduce((acc, x) => acc + (Number(x[key]) || 0), 0);
+    }
+
+    function renderAll() {
+      const range = getCycleRange(currentCycle);
+      document.getElementById('cycleLabel').innerHTML = `${range.label}<small>මාසික Cycle (26 සිට 25 දක්වා)</small>`;
+      document.getElementById('printCycleTitle').textContent = `Cycle: ${range.label}`;
+
+      const d = getCycleData();
+      const shopTotal = sum(d.shop, 'amount');
+      const shopProfit = sum(d.shop, 'profit');
+      const wsTotal = sum(d.workshop, 'amount');
+      const wsProfit = sum(d.workshop, 'profit');
+      const onTotal = sum(d.online, 'amount');
+      const onProfit = sum(d.online, 'profit');
+
+      const stockTotal = sum(d.stock, 'amount');
+      const opExpTotal = sum(d.shopexp, 'amount');
+      const persTotal = sum(d.personal, 'amount');
+
+      const totalIncome = shopTotal + wsTotal + onTotal;
+      const totalGrossProfit = shopProfit + wsProfit + onProfit;
+      const totalBusExpenses = stockTotal + opExpTotal;
+      const netBusinessProfit = totalIncome - totalBusExpenses;
+      const finalCash = netBusinessProfit - persTotal;
+
+      const grossPct = totalIncome > 0 ? (totalGrossProfit / totalIncome) * 100 : 0;
+      const netPct = totalIncome > 0 ? (netBusinessProfit / totalIncome) * 100 : 0;
+      const shopPct = shopTotal > 0 ? (shopProfit / shopTotal) * 100 : 0;
+      const wsPct = wsTotal > 0 ? (wsProfit / wsTotal) * 100 : 0;
+      const onPct = onTotal > 0 ? (onProfit / onTotal) * 100 : 0;
+      const expRatio = totalIncome > 0 ? (totalBusExpenses / totalIncome) * 100 : 0;
+
+      // Home Cards
+      document.getElementById('homeNetProfit').textContent = fmtRs(netBusinessProfit);
+      document.getElementById('homeNetMargin').textContent = `සියලුම ව්‍යාපාරික වියදම් අඩු කළ පසු • ${netPct.toFixed(1)}% Margin`;
+      document.getElementById('netProfitCard').classList.toggle('loss', netBusinessProfit < 0);
+
+      document.getElementById('homeFinalCash').textContent = fmtRs(finalCash);
+      document.getElementById('homePersonalNote').textContent = `Personal Expenses: ${fmtRs(persTotal)}`;
+      document.getElementById('finalCashCard').classList.toggle('loss', finalCash < 0);
+
+      document.getElementById('homeTotalIncome').textContent = fmtRs(totalIncome);
+      document.getElementById('homeGrossProfitBadge').textContent = `Gross Profit: ${grossPct.toFixed(1)}%`;
+      document.getElementById('homeTotalExpenses').textContent = fmtRs(totalBusExpenses);
+      document.getElementById('homeExpenseRatio').textContent = `${expRatio.toFixed(1)}% of Income`;
+
+      document.getElementById('homeShopSale').textContent = fmtRs(shopTotal);
+      document.getElementById('homeShopPct').textContent = `ලාබය: ${shopPct.toFixed(1)}%`;
+      document.getElementById('homeWorkshopSale').textContent = fmtRs(wsTotal);
+      document.getElementById('homeWorkshopPct').textContent = `ලාබය: ${wsPct.toFixed(1)}%`;
+      document.getElementById('homeOnlineSale').textContent = fmtRs(onTotal);
+      document.getElementById('homeOnlinePct').textContent = `ලාබය: ${onPct.toFixed(1)}%`;
+      document.getElementById('homeStockTotal').textContent = fmtRs(stockTotal);
+      document.getElementById('homeStockCount').textContent = `${d.stock.length} Bills`;
+
+      // Progress bars
+      const incMax = Math.max(totalIncome, 1);
+      const spShare = (shopTotal / incMax) * 100;
+      const wsShare = (wsTotal / incMax) * 100;
+      const onShare = (onTotal / incMax) * 100;
+      document.getElementById('barShop').style.width = spShare + '%';
+      document.getElementById('barShopTxt').textContent = `${spShare.toFixed(1)}% (${fmtRs(shopTotal)})`;
+      document.getElementById('barWorkshop').style.width = wsShare + '%';
+      document.getElementById('barWorkshopTxt').textContent = `${wsShare.toFixed(1)}% (${fmtRs(wsTotal)})`;
+      document.getElementById('barOnline').style.width = onShare + '%';
+      document.getElementById('barOnlineTxt').textContent = `${onShare.toFixed(1)}% (${fmtRs(onTotal)})`;
+
+      const expMax = Math.max(stockTotal + opExpTotal + persTotal, 1);
+      document.getElementById('barStock').style.width = ((stockTotal / expMax) * 100) + '%';
+      document.getElementById('barStockTxt').textContent = fmtRs(stockTotal);
+      document.getElementById('barOp').style.width = ((opExpTotal / expMax) * 100) + '%';
+      document.getElementById('barOpTxt').textContent = fmtRs(opExpTotal);
+      document.getElementById('barPers').style.width = ((persTotal / expMax) * 100) + '%';
+      document.getElementById('barPersTxt').textContent = fmtRs(persTotal);
+
+      // Lists
+      document.getElementById('shopListTotal').textContent = fmtRs(shopTotal);
+      document.getElementById('shopList').innerHTML = d.shop.length ? d.shop.map(x => `
+        <div class="entry-item">
+          <div class="entry-main">
+            <div class="entry-title">${x.note || 'Daily Shop Sale'}</div>
+            <div class="entry-meta">${x.date}</div>
+          </div>
+          <div class="entry-right">
+            <div class="entry-amt">${fmtRs(x.amount)}</div>
+            <div class="entry-profit">Profit: ${fmtRs(x.profit)} (${Number(x.pct).toFixed(1)}%)</div>
+            <button class="del-btn" onclick="deleteEntry('shop', ${x.id})">Delete</button>
+          </div>
+        </div>`).join('') : '<div class="empty-state">තවම Shop Sales ඇතුළත් කර නැත.</div>';
+
+      document.getElementById('wsListTotal').textContent = fmtRs(wsTotal);
+      document.getElementById('wsList').innerHTML = d.workshop.length ? d.workshop.map(x => `
+        <div class="entry-item">
+          <div class="entry-main">
+            <div class="entry-title">${x.note || 'Workshop Job'}</div>
+            <div class="entry-meta">${x.date}</div>
+          </div>
+          <div class="entry-right">
+            <div class="entry-amt">${fmtRs(x.amount)}</div>
+            <div class="entry-profit">Profit: ${fmtRs(x.profit)} (${Number(x.pct).toFixed(1)}%)</div>
+            <button class="del-btn" onclick="deleteEntry('workshop', ${x.id})">Delete</button>
+          </div>
+        </div>`).join('') : '<div class="empty-state">තවම Workshop Income ඇතුළත් කර නැත.</div>';
+
+      document.getElementById('onListTotal').textContent = fmtRs(onTotal);
+      document.getElementById('onList').innerHTML = d.online.length ? d.online.map(x => `
+        <div class="entry-item">
+          <div class="entry-main">
+            <div class="entry-title">${x.week} • ${x.courier}</div>
+            <div class="entry-meta">${x.date}${x.note ? ' • ' + x.note : ''}</div>
+          </div>
+          <div class="entry-right">
+            <div class="entry-amt">${fmtRs(x.amount)}</div>
+            <div class="entry-profit">Profit: ${fmtRs(x.profit)} (${Number(x.pct).toFixed(1)}%)</div>
+            <button class="del-btn" onclick="deleteEntry('online', ${x.id})">Delete</button>
+          </div>
+        </div>`).join('') : '<div class="empty-state">තවම Online COD Income ඇතුළත් කර නැත.</div>';
+
+      document.getElementById('stListTotal').textContent = fmtRs(stockTotal);
+      document.getElementById('stList').innerHTML = d.stock.length ? d.stock.map(x => `
+        <div class="entry-item">
+          <div class="entry-main">
+            <div class="entry-title">${x.dealer}${x.phone ? ' (' + x.phone + ')' : ''}</div>
+            <div class="entry-meta">${x.date}${x.note ? ' • ' + x.note : ''}</div>
+          </div>
+          <div class="entry-right">
+            <div class="entry-amt" style="color:var(--warning)">${fmtRs(x.amount)}</div>
+            <button class="del-btn" onclick="deleteEntry('stock', ${x.id})">Delete</button>
+          </div>
+        </div>`).join('') : '<div class="empty-state">තවම Stock Purchases ඇතුළත් කර නැත.</div>';
+
+      document.getElementById('seListTotal').textContent = fmtRs(opExpTotal);
+      document.getElementById('seList').innerHTML = d.shopexp.length ? d.shopexp.map(x => `
+        <div class="entry-item">
+          <div class="entry-main">
+            <div class="entry-title">${x.category}</div>
+            <div class="entry-meta">${x.date}${x.note ? ' • ' + x.note : ''}</div>
+          </div>
+          <div class="entry-right">
+            <div class="entry-amt" style="color:var(--danger)">${fmtRs(x.amount)}</div>
+            <button class="del-btn" onclick="deleteEntry('shopexp', ${x.id})">Delete</button>
+          </div>
+        </div>`).join('') : '<div class="empty-state">තවම Shop වියදම් ඇතුළත් කර නැත.</div>';
+
+      document.getElementById('peListTotal').textContent = fmtRs(persTotal);
+      document.getElementById('peList').innerHTML = d.personal.length ? d.personal.map(x => `
+        <div class="entry-item">
+          <div class="entry-main">
+            <div class="entry-title">${x.note}</div>
+            <div class="entry-meta">${x.date}</div>
+          </div>
+          <div class="entry-right">
+            <div class="entry-amt" style="color:#f472b6">${fmtRs(x.amount)}</div>
+            <button class="del-btn" onclick="deleteEntry('personal', ${x.id})">Delete</button>
+          </div>
+        </div>`).join('') : '<div class="empty-state">තවම Personal Expenses ඇතුළත් කර නැත.</div>';
+
+      // Report Table
+      document.getElementById('reportTableBody').innerHTML = `
+        <tr><td>Shop Daily Sale</td><td class="num">${fmtRs(shopTotal)}</td><td class="num">${shopPct.toFixed(1)}%</td></tr>
+        <tr><td>Workshop Income</td><td class="num">${fmtRs(wsTotal)}</td><td class="num">${wsPct.toFixed(1)}%</td></tr>
+        <tr><td>Online Delivery (COD)</td><td class="num">${fmtRs(onTotal)}</td><td class="num">${onPct.toFixed(1)}%</td></tr>
+        <tr class="total-row"><td>මුළු ආදායම (Total Income)</td><td class="num">${fmtRs(totalIncome)}</td><td class="num">${grossPct.toFixed(1)}%</td></tr>
+        <tr><td>Stock Purchases</td><td class="num">-${fmtRs(stockTotal)}</td><td class="num">-</td></tr>
+        <tr><td>Shop Expenses (Rent/Bill/Salary/Other)</td><td class="num">-${fmtRs(opExpTotal)}</td><td class="num">-</td></tr>
+        <tr class="total-row"><td>ශුද්ද ව්‍යාපාරික ලාබය (Net Business Profit)</td><td class="num">${fmtRs(netBusinessProfit)}</td><td class="num">${netPct.toFixed(1)}%</td></tr>
+        <tr><td>Personal Expenses</td><td class="num">-${fmtRs(persTotal)}</td><td class="num">-</td></tr>
+        <tr class="total-row" style="color:#4ade80"><td>අතේ ඉතිරි මුදල (Final Remaining Cash)</td><td class="num">${fmtRs(finalCash)}</td><td class="num">-</td></tr>
+      `;
+    }
+
+    // ---- Backup & Demo ----
+    function exportBackup() {
+      const dataStr = JSON.stringify(loadDB(), null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `lampu_finance_backup_${new Date().toLocaleDateString('en-CA')}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup Downloaded!');
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          saveDB(parsed);
+          renderAll();
+          showToast('Backup Restored!');
+        } catch {
+          alert('Invalid backup file!');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function clearCurrentCycle() {
+      if (!confirm('මේ cycle එකේ සියලුම data delete කරන්නද?')) return;
+      saveCycleData({ shop: [], workshop: [], online: [], stock: [], shopexp: [], personal: [] });
+      renderAll();
+      showToast('Cycle Cleared!');
+    }
+
+    function loadSampleData() {
+      if (!confirm('Sample demo data load කරන්නද? (දැනට තියෙන මේ cycle එකේ data replace වේ)')) return;
+      const today = new Date().toLocaleDateString('en-CA');
+      saveCycleData({
+        shop: [
+          { id: 1, date: today, amount: 45000, profit: 11250, pct: 25, note: 'DRL, Headlamps & Bulbs' },
+          { id: 2, date: today, amount: 32000, profit: 9600, pct: 30, note: 'Room RGB Strips' }
+        ],
+        workshop: [
+          { id: 3, date: today, amount: 28000, profit: 16800, pct: 60, note: 'FZ V2 & Pulsar NS200 DRL fixing' },
+          { id: 4, date: today, amount: 18500, profit: 12025, pct: 65, note: 'Double signal & Jet lights' }
+        ],
+        online: [
+          { id: 5, date: today, week: 'Week 1', courier: 'Koombiyoo Delivery', amount: 52000, profit: 15600, pct: 30, note: '18 parcels settled' },
+          { id: 6, date: today, week: 'Week 2', courier: 'SL Post COD', amount: 24500, profit: 7350, pct: 30, note: '9 parcels settled' }
+        ],
+        stock: [
+          { id: 7, date: today, amount: 65000, dealer: 'Colombo Auto Lights', phone: '0771234567', note: 'BanlanX RGB DRL x25' }
+        ],
+        shopexp: [
+          { id: 8, date: today, category: 'Shop Rent', amount: 25000, note: 'Monthly rent' },
+          { id: 9, date: today, category: 'Electricity Bill', amount: 6500, note: 'CEB Bill' },
+          { id: 10, date: today, category: 'Total Salary', amount: 45000, note: 'Staff salaries' }
+        ],
+        personal: [
+          { id: 11, date: today, amount: 12000, note: 'Personal & Family expenses' }
+        ]
+      });
+      renderAll();
+      showToast('Demo Data Loaded!');
+    }
+
+    // Init
+    initDefaultDates();
+    renderAll();
+  </script>
+</body>
+</html>
